@@ -1,0 +1,59 @@
+import { cache } from "react";
+import { createClient } from "@/lib/supabase/server";
+
+export type SiteSettings = {
+  brand: {
+    name: string;
+    slogan: string;
+    colors: { primary: string; background: string; surface: string; meter: string; text: string; muted: string; border: string };
+  };
+  home: { heroTitle: string; heroText: string; cta: string };
+};
+
+// Identidad por defecto: la misma que guarda la base de datos al crearse.
+// Solo se usa si Supabase todavía no está conectado.
+export const DEFAULT_SITE: SiteSettings = {
+  brand: {
+    name: "Tarareo",
+    slogan: "¿La has tarareado? Márcala.",
+    colors: {
+      primary: "#FF6A3D", background: "#0E1116", surface: "#1A1E27", meter: "#6B78FF",
+      text: "#F4F5F8", muted: "#A3AAB8", border: "#2A2F3A",
+    },
+  },
+  home: {
+    heroTitle: "Bingos musicales para cualquier fiesta",
+    heroText: "Elige las canciones, genera cartones únicos y dirige la partida desde tu móvil. En papel o en la pantalla de cada invitado.",
+    cta: "Crear mi bingo gratis",
+  },
+};
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+function merge(data: unknown): SiteSettings {
+  const d = (data ?? {}) as Partial<SiteSettings>;
+  const colors = { ...DEFAULT_SITE.brand.colors };
+  for (const [k, v] of Object.entries(d.brand?.colors ?? {})) {
+    if (k in colors && typeof v === "string" && HEX.test(v)) colors[k as keyof typeof colors] = v;
+  }
+  return {
+    brand: { ...DEFAULT_SITE.brand, ...d.brand, colors },
+    home: { ...DEFAULT_SITE.home, ...d.home },
+  };
+}
+
+// Configuración publicada de la web, leída una vez por petición.
+export const getSite = cache(async (): Promise<SiteSettings> => {
+  const supabase = await createClient();
+  if (!supabase) return DEFAULT_SITE;
+  const { data } = await supabase.from("site_settings").select("data").eq("id", "published").maybeSingle();
+  return merge(data?.data);
+});
+
+export function brandStyle(s: SiteSettings): React.CSSProperties {
+  const c = s.brand.colors;
+  return {
+    "--c-primary": c.primary, "--c-bg": c.background, "--c-surface": c.surface, "--c-meter": c.meter,
+    "--c-text": c.text, "--c-muted": c.muted, "--c-border": c.border,
+  } as React.CSSProperties;
+}

@@ -1,0 +1,29 @@
+@AGENTS.md
+
+# Tarareo · reglas del proyecto
+
+Plataforma SaaS de bingos musicales. Documento de plan: «Plan de desarrollo · Plataforma de bingos musicales» (Claude Docs).
+Diseño de referencia: lienzo «Tarareo · Fase 0» (Claude Design).
+
+## Fase actual
+Fase 1 · Base: cuentas, base de datos, roles, configuración editable y sistema de límites (sin pagos).
+No adelantar trabajo de fases posteriores. Al cerrar una fase: qué se ha hecho, qué funciona, qué queda y qué depende de ello.
+
+## Stack
+- Next.js 16 (App Router, `src/`), TypeScript, Tailwind 4. Ojo: `proxy.ts` sustituye a `middleware.ts`; `params`, `searchParams` y `cookies()` son asíncronos.
+- Supabase: Postgres con reglas por fila, Auth, Storage y Realtime. Migraciones en `supabase/migrations/`.
+- Netlify para publicar. Stripe solo en la fase 6.
+
+## Reglas
+- Móvil primero: botones de al menos 44 px (`.tap`, `.btn-primary`), acciones principales abajo en móvil.
+- Ningún color ni tipografía escritos a mano en componentes: usar las variables de marca (`bg-primary`, `bg-surface`, `text-muted`, `bg-meter`, `border-line`, `font-display`). Salen de `site_settings`.
+- Seguridad en el servidor y en la base de datos. El navegador nunca decide permisos ni límites.
+  - Límites: `get_entitlement()` para mostrar, `consume_usage()` para gastar (atómico).
+  - Administración: `is_admin()` / `has_admin_permission()`; el layout de `/admin` responde 404 a quien no es administrador.
+  - El usuario solo puede editar su `display_name`; plan, estado y rol los cambia un administrador.
+- Nada simulado: lo que no existe se marca «próximamente». Los datos de ejemplo se rotulan como ejemplo.
+- La música no se lee de la API de Spotify (su política prohíbe juegos). Modos: app del organizador con enlaces por canción y MP3 propios.
+- Textos de la interfaz en español de España.
+
+## Comprobaciones antes de subir
+`npm run check` = lint + tests unitarios + tests de seguridad de la base de datos (PGlite) + build.

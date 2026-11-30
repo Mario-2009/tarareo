@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* Los colores vienen de la configuración de marca (site_settings) y se inyectan en <body>.
+   Estos valores son solo el respaldo. */
+:root {
+  --c-primary: #FF6A3D;
+  --c-bg: #0E1116;
+  --c-surface: #1A1E27;
+  --c-meter: #6B78FF;
+  --c-text: #F4F5F8;
+  --c-muted: #A3AAB8;
+  --c-border: #2A2F3A;
+  --font-body: "Inter Variable";
+  --font-display: "Space Grotesk Variable";
+}
+
+@theme inline {
+  --color-primary: var(--c-primary);
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-meter: var(--c-meter);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-border);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+}
+
+html { color-scheme: dark; }
+body { background: var(--c-bg); color: var(--c-text); font-family: var(--font-body), system-ui, sans-serif; }
+
+/* Objetivos táctiles de al menos 44 px */
+.tap { min-height: 44px; display: inline-flex; align-items: center; }
+
+.btn-primary {
+  min-height: 52px; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 22px; border-radius: 14px; background: var(--c-primary); color: #0E1116;
+  font-weight: 600; font-size: 17px;
+}
+.btn-ghost {
+  min-height: 48px; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 18px; border-radius: 14px; border: 1.5px solid var(--c-text); font-weight: 600;
+}
+.field {
+  min-height: 48px; width: 100%; border-radius: 14px; border: 1.5px solid #343A48;
+  background: transparent; padding: 0 14px; font-size: 16px; color: inherit;
+}
+:focus-visible { outline: 3px solid var(--c-meter); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-primary, .btn-ghost { transition: transform .12s ease; }
+  .btn-primary:active, .btn-ghost:active { transform: scale(.97); }
+}
