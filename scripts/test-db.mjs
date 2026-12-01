@@ -72,5 +72,42 @@ await as(U1, async () => {
   const s = (await q(`select public.consume_usage('pdf', 1) r`)).rows[0].r;
   ok(s.ok === false, 'una cuenta suspendida no puede usar nada');
 });
+
+// ---- Fase 2: bingos y canciones ----
+const U3 = '33333333-3333-3333-3333-333333333333', U4 = '44444444-4444-4444-4444-444444444444';
+await q(`insert into auth.users values ($1,'c@x.es','{}'),($2,'d@x.es','{}')`, [U3, U4]);
+let firstBingo, mySong;
+await as(U3, async () => {
+  for (let i = 1; i <= 5; i++) {
+    const r = await q(`insert into public.bingos (name) values ($1) returning id`, [`Bingo ${i}`]);
+    if (i === 1) firstBingo = r.rows[0].id;
+  }
+  ok((await q(`select count(*)::int n from public.bingos`)).rows[0].n === 5, 'crea 5 bingos (su límite)');
+  const e6 = await err(() => q(`insert into public.bingos (name) values ('Sexto')`));
+  ok(e6 && e6.includes('limit:bingos_guardados'), 'el sexto bingo se bloquea en la base de datos');
+  ok(!!(await err(() => q(`select public.duplicate_bingo($1)`, [firstBingo]))), 'duplicar también respeta el límite');
+  mySong = (await q(`insert into public.songs (owner_id, title, artist) values (auth.uid(), 'Despacito', 'Luis Fonsi') returning id`)).rows[0].id;
+  await q(`insert into public.bingo_songs (bingo_id, song_id) values ($1, $2)`, [firstBingo, mySong]);
+  const vals = Array.from({ length: 74 }, (_, i) => `(auth.uid(), 'Canción ${i}', 'Artista')`).join(',');
+  const ids = (await q(`insert into public.songs (owner_id, title, artist) values ${vals} returning id`)).rows.map((r) => r.id);
+  for (const id of ids) await q(`insert into public.bingo_songs (bingo_id, song_id) values ($1, $2)`, [firstBingo, id]);
+  ok((await q(`select count(*)::int n from public.bingo_songs where bingo_id=$1`, [firstBingo])).rows[0].n === 75, 'admite 75 canciones por bingo');
+  const extra = (await q(`insert into public.songs (owner_id, title, artist) values (auth.uid(), 'La 76', 'X') returning id`)).rows[0].id;
+  const e76 = await err(() => q(`insert into public.bingo_songs (bingo_id, song_id) values ($1, $2)`, [firstBingo, extra]));
+  ok(e76 && e76.includes('limit:canciones_bingo'), 'la canción 76 se bloquea');
+  await q(`delete from public.bingos where name = 'Bingo 5'`);
+  const copy = (await q(`select public.duplicate_bingo($1) id`, [firstBingo])).rows[0].id;
+  ok((await q(`select count(*)::int n from public.bingo_songs where bingo_id=$1`, [copy])).rows[0].n === 75, 'duplicar copia todas las canciones');
+});
+await as(U4, async () => {
+  ok((await q(`select count(*)::int n from public.bingos`)).rows[0].n === 0, 'otro usuario no ve bingos ajenos');
+  ok((await q(`select count(*)::int n from public.songs`)).rows[0].n === 0, 'otro usuario no ve canciones ajenas');
+  const mine = (await q(`insert into public.bingos (name) values ('Mío') returning id`)).rows[0].id;
+  ok(!!(await err(() => q(`insert into public.bingo_songs (bingo_id, song_id) values ($1, $2)`, [mine, mySong]))), 'no puede usar canciones de otro usuario');
+  ok(!!(await err(() => q(`insert into public.bingo_songs (bingo_id, song_id) values ($1, $2)`, [firstBingo, mySong]))), 'no puede tocar el bingo de otro');
+  ok((await q(`update public.bingos set name='Hack' where id=$1`, [firstBingo])).affectedRows === 0, 'no puede renombrar bingos ajenos');
+  ok(!!(await err(() => q(`insert into public.songs (owner_id, title) values (null, 'Al catálogo')`))), 'no puede escribir en el catálogo común');
+});
+
 console.log(fails ? `${fails} fallos` : 'Todo correcto');
 process.exit(fails ? 1 : 0);
