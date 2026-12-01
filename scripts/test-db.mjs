@@ -29,7 +29,7 @@ const p = await q(`select plan_id, display_name from public.profiles where id=$1
 ok(p.rows[0]?.plan_id === 'free' && p.rows[0].display_name === 'Ana', 'una cuenta nueva recibe el plan gratuito');
 
 const as = async (uid, fn) => {
-  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${uid}',false); select set_config('request.jwt.claims','{"role":"authenticated","sub":"${uid}"}',false);`);
+  await db.exec(`set role ${uid ? 'authenticated' : 'anon'}; select set_config('request.jwt.claim.sub','${uid}',false); select set_config('request.jwt.claims','{"role":"authenticated","sub":"${uid}"}',false);`);
   try { return await fn(); } finally { await db.exec(`reset role; select set_config('request.jwt.claim.sub','',false); select set_config('request.jwt.claims','',false);`); }
 };
 const err = async (f) => { try { await f(); return null; } catch (e) { return e.message; } };
@@ -141,5 +141,72 @@ await as(U4, async () => {
   ok((await q(`select count(*)::int n from public.cards`)).rows[0].n === 0, 'otro usuario no ve cartones ajenos');
 });
 
+
+// ---- Fase 4: partidas en directo ----
+const U6 = '66666666-6666-6666-6666-666666666666';
+await q(`insert into auth.users values ($1,'f@x.es','{}')`, [U6]);
+let game, code, bingo6, songIds6;
+await as(U6, async () => {
+  bingo6 = (await q(`insert into public.bingos (name, card_size, play_mode) values ('Partida', '3x3', 'ambos') returning id`)).rows[0].id;
+  const vals = Array.from({ length: 12 }, (_, i) => `(auth.uid(), 'Canción ${i}', 'Grupo')`).join(',');
+  songIds6 = (await q(`insert into public.songs (owner_id, title, artist) values ${vals} returning id`)).rows.map((r) => r.id);
+  for (const id of songIds6) await q(`insert into public.bingo_songs (bingo_id, song_id) values ($1, $2)`, [bingo6, id]);
+  ok(!!(await err(() => q(`select public.create_game($1)`, [bingo6]))), 'no se puede empezar una partida sin cartones');
+  const cards = Array.from({ length: 3 }, (_, i) => ({ number: i + 1, song_ids: songIds6.slice(i, i + 9), fingerprint: `g${i}` }));
+  await q(`select public.save_card_batch($1, $2::jsonb)`, [bingo6, JSON.stringify(cards)]);
+  game = (await q(`select public.create_game($1) id`, [bingo6])).rows[0].id;
+  code = (await q(`select code from public.games where id=$1`, [game])).rows[0].code;
+  ok(/^[0-9]{6}$/.test(code), 'la partida tiene un código de 6 cifras');
+  ok((await q(`select count(*)::int n from public.game_songs where game_id=$1`, [game])).rows[0].n === 12, 'la partida ordena todas las canciones');
+  ok((await q(`select used from public.get_entitlement(auth.uid(), 'partidas_mes')`)).rows[0].used === 1, 'crear la partida descuenta 1 del mes');
+  ok((await q(`update public.games set position = 12 where id=$1`, [game])).affectedRows === 0, 'el organizador no puede saltarse los mandos tocando la tabla');
+  const bad = (await q(`select public.organizer_claim($1, 3, 'bingo') r`, [game])).rows[0].r;
+  ok(bad.valid === false, 'un bingo falso con cartón impreso se detecta como no válido');
+  ok(!!(await err(() => q(`select public.resolve_claim($1, true)`, [bad.claim]))), 'no se puede confirmar un aviso que no es válido');
+  await q(`select public.resolve_claim($1, false)`, [bad.claim]);
+});
+let token;
+await as('', async () => {
+  await db.exec(`set role anon`);
+  const pub = (await q(`select status, current_title from public.game_public where game_id=$1`, [game])).rows[0];
+  ok(pub.status === 'preparada' && pub.current_title === null, 'la pantalla pública ve el estado sin títulos ocultos');
+  ok(!!(await err(() => q(`select public.join_game('000000', 'Ana')`))) || code === '000000', 'un código inexistente no deja entrar');
+  token = (await q(`select public.join_game($1, 'Ana') r`, [code])).rows[0].r.token;
+  ok(typeof token === 'string' && token.length > 40, 'un invitado sin cuenta entra con el código y recibe un token');
+  const view = (await q(`select public.participant_view($1) v`, [token])).rows[0].v;
+  ok(view.card_number === 1 && view.songs.length === 9, 'el invitado ve su cartón con 9 canciones');
+  ok((await q(`select count(*)::int n from public.participants`)).rows[0].n === 0, 'un invitado no ve la lista de participantes');
+  ok((await q(`select count(*)::int n from public.cards`)).rows[0].n === 0, 'un invitado no puede leer los cartones');
+  ok(!!(await err(() => q(`select public.submit_claim($1, 'linea')`, [token]))), 'no se puede cantar antes de empezar');
+  ok(!!(await err(() => q(`select public.game_control($1, 'next')`, [game]))), 'un invitado no puede pasar canciones');
+});
+// El cartón 1 tiene las canciones 0..8; la primera fila son sus 3 primeras casillas.
+const firstRow = (await q(`select song_ids[1:3] r from public.cards where bingo_id=$1 and number=1`, [bingo6])).rows[0].r;
+await as(U6, async () => {
+  // Suenan canciones hasta que la primera fila del cartón 1 está completa.
+  let guard = 0;
+  while (guard++ < 12) {
+    const played = (await q(`select array_agg(song_id) a from public.game_songs gs join public.games g on g.id=gs.game_id where gs.game_id=$1 and gs.position <= g.position`, [game])).rows[0].a ?? [];
+    if (firstRow.every((s) => played.includes(s))) break;
+    await q(`select public.game_control($1, 'next')`, [game]);
+  }
+});
+await as('', async () => {
+  await db.exec(`set role anon`);
+  await q(`select public.submit_claim($1, 'linea')`, [token]);
+});
+await as(U6, async () => {
+  const c = (await q(`select id, valid, status from public.claims where game_id=$1 and participant_id is not null`, [game])).rows[0];
+  ok(c.valid === true && c.status === 'pendiente', 'la línea del invitado se marca como válida en la base de datos');
+  await q(`select public.resolve_claim($1, true)`, [c.id]);
+  const g = (await q(`select round_index, status from public.games where id=$1`, [game])).rows[0];
+  ok(g.round_index === 1 && g.status !== 'terminada', 'al confirmar la línea se pasa a la ronda de bingo');
+  const pub = (await q(`select winners, round_rule from public.game_public where game_id=$1`, [game])).rows[0];
+  ok(pub.winners.length === 1 && pub.winners[0].name === 'Ana' && pub.round_rule === 'bingo', 'la pantalla pública muestra a la ganadora');
+});
+await as(U4, async () => {
+  ok((await q(`select count(*)::int n from public.claims`)).rows[0].n === 0, 'otro usuario no ve los avisos de partidas ajenas');
+  ok(!!(await err(() => q(`select public.game_control($1, 'finish')`, [game]))), 'otro usuario no puede terminar una partida ajena');
+});
 console.log(fails ? `${fails} fallos` : 'Todo correcto');
 process.exit(fails ? 1 : 0);

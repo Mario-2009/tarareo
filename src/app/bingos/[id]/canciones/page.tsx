@@ -3,6 +3,7 @@ import { findDuplicates } from "@/lib/bingo/songs";
 import { addManualSong, addRandom, addSong, pasteList, removeSong } from "../../actions";
 import { Field, StepFooter } from "@/components/ui/Field";
 import { Notice } from "@/components/bingo/Notice";
+import { AudioUpload } from "@/components/bingo/AudioUpload";
 
 type SP = { q?: string; decada?: string; genero?: string; idioma?: string; artista?: string; orden?: string; aviso?: string; n?: string; omitidas?: string };
 
@@ -89,6 +90,10 @@ export default async function CancionesPage({ params, searchParams }: { params: 
             </form>
           </details>
         </div>
+        <details className="rounded-xl bg-surface p-4">
+          <summary className="cursor-pointer font-semibold">Subir MP3</summary>
+          <div className="mt-3"><AudioUpload bingoId={bingo.id} /></div>
+        </details>
         {library.length > 0 && (
           <form action={addRandom.bind(null, bingo.id)} className="flex flex-wrap items-center gap-2 rounded-xl bg-surface p-4">
             {hidden}
@@ -116,7 +121,7 @@ export default async function CancionesPage({ params, searchParams }: { params: 
             {sorted.map((s) => (
               <li key={s.id} className="flex items-center gap-3 border-b border-line py-2">
                 <div className="min-w-0 flex-1">
-                  <b className="block truncate">{s.title}</b>
+                  <b className="block truncate">{s.title}{s.audio_path && <span className="ml-2 rounded bg-[#2E3442] px-1.5 text-xs font-semibold">MP3</span>}</b>
                   <span className={`block text-sm ${dups.has(s.id) ? "text-primary" : "text-muted"}`}>
                     {s.artist}{dups.has(s.id) ? ` · posible duplicado de «${dups.get(s.id)}»` : ""}
                   </span>

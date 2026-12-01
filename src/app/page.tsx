@@ -26,7 +26,7 @@ export default async function Home() {
           <p className="max-w-xl text-base leading-relaxed text-muted md:text-lg">{site.home.heroText}</p>
           <div className="flex flex-wrap gap-3">
             <Link href={user ? "/mis-bingos" : "/entrar?modo=registro"} className="btn-primary w-full sm:w-auto">{site.home.cta}</Link>
-            <span className="btn-ghost w-full cursor-not-allowed opacity-50 sm:w-auto" aria-disabled="true">Unirme a una partida · próximamente</span>
+            <Link href="/jugar" className="btn-ghost w-full sm:w-auto">Unirme a una partida</Link>
           </div>
         </div>
         <figure className="rounded-3xl bg-surface p-4 md:p-6">

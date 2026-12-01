@@ -26,6 +26,17 @@ const MESSAGES: Record<string, { text: (n: number, o: number) => string; tone: "
   "imagen-grande": { text: () => "La imagen pesa más de 2 MB.", tone: "warn" },
   "imagen-no-valida": { text: () => "La imagen tiene que ser PNG o JPG.", tone: "warn" },
   "sin-pdf": { text: () => "La descarga en PDF no está incluida en tu plan.", tone: "warn" },
+  "limite-partidas": { text: () => "Ya has usado todas las partidas de este mes de tu plan.", tone: "warn" },
+  "limite-participantes": { text: () => "La partida está completa: se ha llegado al máximo de participantes.", tone: "warn" },
+  "sin-cartones": { text: () => "Hacen falta cartones: genéralos en el paso Cartones (o ya están todos repartidos).", tone: "warn" },
+  "sin-partida": { text: () => "No hay ninguna partida abierta con ese código.", tone: "warn" },
+  "solo-impreso": { text: () => "Esta partida se juega con cartones impresos: pide tu cartón al organizador.", tone: "warn" },
+  "no-empezada": { text: () => "La partida todavía no ha empezado o ya ha terminado.", tone: "warn" },
+  "sin-canciones": { text: () => "Ya han sonado todas las canciones.", tone: "warn" },
+  "no-valido": { text: () => "Ese aviso no es válido con las canciones que han sonado.", tone: "warn" },
+  "sin-carton": { text: () => "No existe un cartón con ese número.", tone: "warn" },
+  "ronda-bingo": { text: () => "En esta ronda se juega a bingo, no a línea.", tone: "warn" },
+  "aviso-enviado": { text: () => "¡Aviso enviado! El organizador lo está comprobando.", tone: "ok" },
   error: { text: () => "No se ha podido guardar. Inténtalo de nuevo.", tone: "warn" },
 };
 
