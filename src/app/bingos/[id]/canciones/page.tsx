@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { getBingo, getLibrary, type Song } from "@/lib/bingo/data";
 import { findDuplicates } from "@/lib/bingo/songs";
 import { addManualSong, addRandom, addSong, pasteList, removeSong } from "../../actions";
 import { Field, StepFooter } from "@/components/ui/Field";
 import { Notice } from "@/components/bingo/Notice";
 import { AudioUpload } from "@/components/bingo/AudioUpload";
+import { IconSubmit, SubmitButton } from "@/components/ui/SubmitButton";
 
 type SP = { q?: string; decada?: string; genero?: string; idioma?: string; artista?: string; orden?: string; aviso?: string; n?: string; omitidas?: string };
 
@@ -45,7 +47,7 @@ export default async function CancionesPage({ params, searchParams }: { params: 
             <FacetSelect name="genero" label="Género" value={sp.genero} options={facets.genres} />
             <FacetSelect name="idioma" label="Idioma" value={sp.idioma} options={facets.languages} />
             <FacetSelect name="artista" label="Artista" value={sp.artista} options={facets.artists} />
-            <button className="btn-ghost flex-none !min-h-12">Buscar</button>
+            <SubmitButton className="btn-ghost flex-none !min-h-12">Buscar</SubmitButton>
           </div>
         </form>
         {library.length === 0 ? (
@@ -56,7 +58,7 @@ export default async function CancionesPage({ params, searchParams }: { params: 
               <li key={s.id} className="flex items-center gap-3 border-b border-line py-2">
                 <div className="min-w-0 flex-1"><b className="block truncate">{s.title}</b><span className="block truncate text-sm text-muted">{[s.artist, s.year].filter(Boolean).join(" · ")}</span></div>
                 <form action={addSong.bind(null, bingo.id, s.id)}>
-                  <button aria-label={`Añadir ${s.title}`} className="grid size-11 place-items-center rounded-xl bg-[#232836] text-2xl text-primary">+</button>
+                  <IconSubmit label={`Añadir ${s.title}`} className="grid size-11 place-items-center rounded-xl bg-[#232836] text-2xl text-primary">+</IconSubmit>
                 </form>
               </li>
             ))}
@@ -70,7 +72,7 @@ export default async function CancionesPage({ params, searchParams }: { params: 
               <label className="flex flex-col gap-1.5 text-sm">Una canción por línea: <b>Artista – Título</b>
                 <textarea name="list" rows={6} required className="field min-h-36 py-3 font-normal" placeholder={"Luis Fonsi – Despacito\nShakira – Waka Waka"} />
               </label>
-              <button className="btn-primary">Añadir la lista</button>
+              <SubmitButton className="btn-primary">Añadir la lista</SubmitButton>
             </form>
           </details>
           <details className="flex-1 rounded-xl bg-surface p-4">
@@ -86,7 +88,7 @@ export default async function CancionesPage({ params, searchParams }: { params: 
                 <Field label="Álbum" name="album" maxLength={200} />
                 <Field label="Idioma" name="language" maxLength={40} />
               </div>
-              <button className="btn-primary">Añadir canción</button>
+              <SubmitButton className="btn-primary">Añadir canción</SubmitButton>
             </form>
           </details>
         </div>
@@ -101,7 +103,7 @@ export default async function CancionesPage({ params, searchParams }: { params: 
               <input name="n" type="number" min={1} max={100} defaultValue={10} className="field w-20" /> canciones
             </label>
             <span className="text-sm text-muted">{filtering ? "de los resultados filtrados" : "de tu biblioteca"}</span>
-            <button className="btn-ghost ml-auto">Añadir</button>
+            <SubmitButton className="btn-ghost ml-auto">Añadir</SubmitButton>
           </form>
         )}
         <p className="text-sm text-muted">Buscar en un catálogo musical completo llegará más adelante. De momento buscas en tu propia biblioteca.</p>
@@ -112,7 +114,7 @@ export default async function CancionesPage({ params, searchParams }: { params: 
           <h2 className="font-semibold">En este bingo</h2>
           <nav className="flex gap-1 text-sm" aria-label="Ordenar">
             {[["", "Añadidas"], ["titulo", "Título"], ["artista", "Artista"]].map(([v, l]) => (
-              <a key={v} href={`?orden=${v}`} className={`tap rounded-lg px-2 ${(sp.orden ?? "") === v ? "font-semibold" : "text-muted"}`}>{l}</a>
+              <Link key={v} href={`?orden=${v}`} className={`tap rounded-lg px-2 ${(sp.orden ?? "") === v ? "font-semibold" : "text-muted"}`}>{l}</Link>
             ))}
           </nav>
         </div>
@@ -127,7 +129,7 @@ export default async function CancionesPage({ params, searchParams }: { params: 
                   </span>
                 </div>
                 <form action={removeSong.bind(null, bingo.id, s.id)}>
-                  <button aria-label={`Quitar ${s.title}`} className="grid size-11 place-items-center rounded-xl text-xl text-muted">×</button>
+                  <IconSubmit label={`Quitar ${s.title}`} className="grid size-11 place-items-center rounded-xl text-xl text-muted">×</IconSubmit>
                 </form>
               </li>
             ))}

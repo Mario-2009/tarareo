@@ -17,7 +17,7 @@ export default async function PartidaPage({ params, searchParams }: { params: Pr
           <legend className="mb-2 text-sm font-semibold">Modalidad</legend>
           <div className="grid gap-2 sm:grid-cols-3">
             {Object.entries(PLAY_MODES).map(([v, l]) => (
-              <label key={v} className="flex min-h-14 cursor-pointer items-center rounded-xl border-[1.5px] border-line px-4 has-[:checked]:border-primary">
+              <label key={v} className="flex min-h-14 cursor-pointer items-center rounded-xl border-[1.5px] border-line px-4 has-[:checked]:border-primary lift">
                 <input type="radio" name="play_mode" value={v} defaultChecked={bingo.play_mode === v} className="sr-only" />{l}
               </label>
             ))}

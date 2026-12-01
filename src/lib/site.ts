@@ -1,5 +1,6 @@
-import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { publicClient } from "@/lib/supabase/public";
 
 export type SiteSettings = {
   brand: {
@@ -62,13 +63,14 @@ export async function getDraftSite() {
   return merge(data?.data);
 }
 
-// Configuración publicada de la web, leída una vez por petición.
-export const getSite = cache(async (): Promise<SiteSettings> => {
-  const supabase = await createClient();
+// Configuración publicada de la web. Se guarda en caché y se renueva al publicar desde el panel
+// (etiqueta «site»), o como mucho cada hora.
+export const getSite = unstable_cache(async (): Promise<SiteSettings> => {
+  const supabase = publicClient();
   if (!supabase) return DEFAULT_SITE;
   const { data } = await supabase.from("site_settings").select("data").eq("id", "published").maybeSingle();
   return merge(data?.data);
-});
+}, ["site-published"], { tags: ["site"], revalidate: 3600 });
 
 export function brandStyle(s: SiteSettings): React.CSSProperties {
   const c = s.brand.colors;

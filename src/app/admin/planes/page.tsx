@@ -1,8 +1,10 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { eur, requirePerm } from "@/lib/admin";
 import { createPlan, deletePlan, makeDefaultPlan, updatePlan } from "../actions";
 import { Notice } from "@/components/bingo/Notice";
 import { ConfirmButton } from "@/components/bingo/ConfirmButton";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Planes y precios" };
 
@@ -43,7 +45,7 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
     <>
       <h1 className="font-display text-[32px] font-bold tracking-tight">Planes y precios</h1>
       <Notice aviso={aviso} />
-      <p className="text-muted">La página pública de precios se genera con estos planes. Lo que incluye cada uno se decide en <a href="/admin/funciones" className="font-semibold text-primary">Funciones y límites</a>.</p>
+      <p className="text-muted">La página pública de precios se genera con estos planes. Lo que incluye cada uno se decide en <Link href="/admin/funciones" className="font-semibold text-primary">Funciones y límites</Link>.</p>
       {plans.map((p) => (
         <details key={p.id} className="rounded-2xl bg-surface p-4">
           <summary className="flex cursor-pointer flex-wrap items-center gap-2">
@@ -56,11 +58,11 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
           <form action={updatePlan.bind(null, p.id)} className="mt-4 flex flex-col gap-3">
             <PlanFields p={p} />
             <div className="flex flex-wrap gap-2">
-              <button className="btn-primary !min-h-11 text-[15px]">Guardar</button>
+              <SubmitButton className="btn-primary !min-h-11 text-[15px]">Guardar</SubmitButton>
             </div>
           </form>
           <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
-            {!p.is_default && <form action={makeDefaultPlan.bind(null, p.id)}><button className="tap rounded-xl border border-line px-3 text-sm font-semibold">Usar para cuentas nuevas</button></form>}
+            {!p.is_default && <form action={makeDefaultPlan.bind(null, p.id)}><SubmitButton className="tap rounded-xl border border-line px-3 text-sm font-semibold">Usar para cuentas nuevas</SubmitButton></form>}
             {!p.is_default && <ConfirmButton action={deletePlan.bind(null, p.id)} label="Borrar plan" confirmLabel="Sí, borrar" className="tap rounded-xl border border-line px-3 text-sm font-semibold" />}
           </div>
         </details>
@@ -69,7 +71,7 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
         <summary className="cursor-pointer font-semibold">Crear un plan</summary>
         <form action={createPlan} className="mt-4 flex flex-col gap-3">
           <PlanFields />
-          <button className="btn-primary self-start">Crear plan</button>
+          <SubmitButton className="btn-primary self-start">Crear plan</SubmitButton>
         </form>
       </details>
     </>

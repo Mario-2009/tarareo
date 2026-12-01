@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getAccount } from "@/lib/account";
 import { formatLimit, limitStatus, usagePercent } from "@/lib/entitlements";
 import { signOut } from "@/app/entrar/actions";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Mi cuenta" };
 
@@ -49,7 +50,7 @@ export default async function CuentaPage() {
           ))}
         </ul>
       </section>
-      <form action={signOut}><button className="btn-ghost w-full sm:w-auto">Cerrar sesión</button></form>
+      <form action={signOut}><SubmitButton className="btn-ghost w-full sm:w-auto">Cerrar sesión</SubmitButton></form>
     </div>
   );
 }

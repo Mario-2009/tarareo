@@ -1,7 +1,9 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { requirePerm } from "@/lib/admin";
 import { updateUser } from "../actions";
 import { Notice } from "@/components/bingo/Notice";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Usuarios" };
 
@@ -31,7 +33,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
         <input id="q" name="q" defaultValue={sp.q} placeholder="Buscar por correo o nombre" className="field min-w-0 flex-[1_1_220px]" />
         <select name="plan" defaultValue={sp.plan ?? ""} aria-label="Plan" className="field w-auto bg-bg"><option value="">Todos los planes</option>{(plans ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
         <select name="estado" defaultValue={sp.estado ?? ""} aria-label="Estado" className="field w-auto bg-bg"><option value="">Cualquier estado</option><option value="active">Activas</option><option value="suspended">Suspendidas</option></select>
-        <button className="btn-ghost">Buscar</button>
+        <SubmitButton className="btn-ghost">Buscar</SubmitButton>
       </form>
       <p className="text-sm text-muted">{total} usuarios{total > PAGE ? ` · página ${page + 1} de ${Math.ceil(total / PAGE)}` : ""}</p>
       <ul className="flex flex-col gap-2">
@@ -66,7 +68,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
                 <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-3">Motivo (obligatorio para suspender; queda en el registro)
                   <input name="reason" defaultValue={u.suspended_reason ?? ""} maxLength={300} className="field font-normal" />
                 </label>
-                <button className="btn-primary !min-h-11 self-start text-[15px] sm:col-span-3 sm:justify-self-start">Guardar</button>
+                <SubmitButton className="btn-primary !min-h-11 self-start text-[15px] sm:col-span-3 sm:justify-self-start">Guardar</SubmitButton>
               </form>
             </details>
           </li>
@@ -75,8 +77,8 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
       </ul>
       {total > PAGE && (
         <nav className="flex gap-2" aria-label="Páginas">
-          {page > 0 && <a href={`/admin/usuarios${qs({ p: String(page - 1) })}`} className="btn-ghost">Anterior</a>}
-          {(page + 1) * PAGE < total && <a href={`/admin/usuarios${qs({ p: String(page + 1) })}`} className="btn-ghost">Siguiente</a>}
+          {page > 0 && <Link href={`/admin/usuarios${qs({ p: String(page - 1) })}`} className="btn-ghost">Anterior</Link>}
+          {(page + 1) * PAGE < total && <Link href={`/admin/usuarios${qs({ p: String(page + 1) })}`} className="btn-ghost">Siguiente</Link>}
         </nav>
       )}
     </>

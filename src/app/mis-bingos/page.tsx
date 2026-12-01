@@ -6,6 +6,7 @@ import { Notice } from "@/components/bingo/Notice";
 import { ConfirmButton } from "@/components/bingo/ConfirmButton";
 import { deleteBingo, duplicateBingo } from "@/app/bingos/actions";
 import { PLAY_MODES } from "@/lib/bingo/config";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Mis bingos" };
 
@@ -56,7 +57,7 @@ export default async function MisBingosPage({ searchParams }: { searchParams: Pr
           <select name="estado" defaultValue={sp.estado ?? ""} aria-label="Estado" className="field w-auto bg-bg">
             <option value="">Todos</option><option value="borrador">Borradores</option><option value="listo">Listos</option>
           </select>
-          <button className="btn-ghost">Filtrar</button>
+          <SubmitButton className="btn-ghost">Filtrar</SubmitButton>
         </form>
       )}
       {rows.length === 0 ? (
@@ -66,8 +67,8 @@ export default async function MisBingosPage({ searchParams }: { searchParams: Pr
         </div>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
-          {rows.map((b) => (
-            <li key={b.id} className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
+          {rows.map((b, i) => (
+            <li key={b.id} className="lift animate-in flex flex-col gap-3 rounded-2xl bg-surface p-4" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
               <Link href={`/bingos/${b.id}/datos`} className="flex flex-col gap-1">
                 <div className="flex items-start justify-between gap-2">
                   <b className="font-display text-xl leading-tight">{b.name}</b>
@@ -82,7 +83,7 @@ export default async function MisBingosPage({ searchParams }: { searchParams: Pr
               <div className="flex flex-wrap gap-2">
                 <Link href={`/bingos/${b.id}/canciones`} className="tap rounded-xl bg-[#2E3442] px-3 text-sm font-semibold">Editar</Link>
                 <Link href={`/partidas/nueva/${b.id}`} className="tap rounded-xl bg-primary px-3 text-sm font-semibold text-[#0E1116]">Jugar</Link>
-                <form action={duplicateBingo.bind(null, b.id)}><button className="tap rounded-xl bg-[#2E3442] px-3 text-sm font-semibold">Duplicar</button></form>
+                <form action={duplicateBingo.bind(null, b.id)}><SubmitButton className="tap rounded-xl bg-[#2E3442] px-3 text-sm font-semibold">Duplicar</SubmitButton></form>
                 <ConfirmButton action={deleteBingo.bind(null, b.id)} label="Borrar" confirmLabel="Sí, borrar" className="tap rounded-xl border border-line px-3 text-sm font-semibold" />
               </div>
             </li>

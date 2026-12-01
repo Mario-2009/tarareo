@@ -6,13 +6,14 @@ Plataforma SaaS de bingos musicales. Documento de plan: «Plan de desarrollo · 
 Diseño de referencia: lienzo «Tarareo · Fase 0» (Claude Design).
 
 ## Fase actual
-Fase 5 · Panel de administración global. (Fases 1 a 4 terminadas; el MVP está completo.)
+Mejora de rendimiento y animaciones. (Fases 1 a 5 terminadas; el MVP está completo.)
+Orden siguiente: 7 · IA y más modalidades, 8 · Biblioteca y comunidad, 9 · Pruebas y lanzamiento y, al final, pagos con Stripe.
 No adelantar trabajo de fases posteriores. Al cerrar una fase: qué se ha hecho, qué funciona, qué queda y qué depende de ello.
 
 ## Stack
 - Next.js 16 (App Router, `src/`), TypeScript, Tailwind 4. Ojo: `proxy.ts` sustituye a `middleware.ts`; `params`, `searchParams` y `cookies()` son asíncronos.
 - Supabase: Postgres con reglas por fila, Auth, Storage y Realtime. Migraciones en `supabase/migrations/`.
-- Netlify para publicar. Stripe solo en la fase 6.
+- Netlify para publicar. Stripe, en la última fase.
 
 ## Reglas
 - Móvil primero: botones de al menos 44 px (`.tap`, `.btn-primary`), acciones principales abajo en móvil.
@@ -24,6 +25,12 @@ No adelantar trabajo de fases posteriores. Al cerrar una fase: qué se ha hecho,
 - Nada simulado: lo que no existe se marca «próximamente». Los datos de ejemplo se rotulan como ejemplo.
 - La música no se lee de la API de Spotify (su política prohíbe juegos). Modos: app del organizador con enlaces por canción y MP3 propios.
 - Textos de la interfaz en español de España.
+
+## Rendimiento y movimiento
+- Datos públicos (marca, planes, precios) en caché con `unstable_cache` y etiquetas `site` y `plans`; el panel las renueva con `updateTag`.
+- Sesión con `getUser()` (usa `getClaims()`, verificación local). Límites del usuario con `get_my_entitlements()` en una sola consulta.
+- Enlaces internos con `<Link>`; botones de formulario con `<SubmitButton>` (estado «trabajando»); avisos con `<Notice>` (notificación flotante).
+- Animaciones cortas en `globals.css` (`animate-in`, `pop`, `pulse`, `title-in`, `skeleton`, `lift`); todas se apagan con «reducir movimiento».
 
 ## Comprobaciones antes de subir
 `npm run check` = lint + tests unitarios + tests de seguridad de la base de datos (PGlite) + build.

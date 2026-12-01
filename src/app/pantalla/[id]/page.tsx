@@ -5,6 +5,7 @@ import { getPublicState, qrSvg } from "@/lib/game/data";
 import { getSite } from "@/lib/site";
 import { Logo } from "@/components/Logo";
 import { LiveRefresh } from "@/components/game/LiveRefresh";
+import { Confetti } from "@/components/ui/Confetti";
 
 export const metadata: Metadata = { title: "Pantalla", robots: { index: false } };
 
@@ -45,7 +46,7 @@ export default async function PantallaPage({ params }: { params: Promise<{ id: s
                 style={{ height: "100%", animationDelay: `-${d}s`, animationPlayState: playing ? "running" : "paused", transform: playing ? undefined : "scaleY(.35)" }} />
             ))}
           </div>
-          <div className="text-center">
+          <div key={`${pub.position}-${pub.current_title ?? ""}-${pub.status}`} className="title-in text-center">
             {pub.status === "terminada" ? (
               <div className="font-display text-[clamp(36px,5vw,96px)] font-bold leading-none">¡Gracias por jugar!</div>
             ) : pub.current_title ? (
@@ -64,13 +65,14 @@ export default async function PantallaPage({ params }: { params: Promise<{ id: s
 
         <aside className="flex flex-col gap-[2vh]">
           {pub.pending_claims > 0 && (
-            <div className="rounded-[22px] border-2 border-primary p-5">
+            <div className="pulse rounded-[22px] border-2 border-primary p-5">
               <div className="font-display text-[clamp(28px,2.6vw,48px)] font-bold leading-none text-primary">¡Aviso!</div>
               <div className="mt-2 text-[clamp(14px,1.2vw,22px)] text-muted">El organizador lo está comprobando</div>
             </div>
           )}
           {lastWinner && (
-            <div className="rounded-[22px] bg-primary p-5 text-[#0E1116]">
+            <div key={pub.winners.length} className="title-in relative rounded-[22px] bg-primary p-5 text-[#0E1116]">
+              <Confetti />
               <div className="font-display text-[clamp(24px,2.2vw,40px)] font-bold leading-none">¡{lastWinner.kind === "linea" ? "Línea" : "Bingo"}!</div>
               <div className="mt-2 text-[clamp(16px,1.4vw,26px)]">Cartón {lastWinner.card}{lastWinner.name ? ` · ${lastWinner.name}` : ""}</div>
             </div>

@@ -1,4 +1,9 @@
-// Avisos tras una acción. Solo se muestran mensajes fijos: el parámetro de la URL elige cuál, nunca el texto.
+"use client";
+
+import { useEffect, useState } from "react";
+
+// Avisos tras una acción, como notificación flotante: los de «hecho» se van solos y los
+// de advertencia se quedan hasta cerrarlos. Solo se muestran mensajes fijos: el parámetro de la URL elige cuál, nunca el texto.
 const MESSAGES: Record<string, { text: (n: number, o: number) => string; tone: "ok" | "warn" }> = {
   anadidas: { text: (n, o) => `${n === 1 ? "Añadida 1 canción" : `Añadidas ${n} canciones`}${o ? ` · ${o} líneas no se pudieron leer` : ""}.`, tone: "ok" },
   "limite-canciones": { text: (n) => `${n ? `Añadidas ${n}. ` : ""}Este bingo ya tiene el máximo de canciones de tu plan.`, tone: "warn" },
@@ -52,12 +57,30 @@ const MESSAGES: Record<string, { text: (n: number, o: number) => string; tone: "
 };
 
 export function Notice({ aviso, n, omitidas }: { aviso?: string; n?: string; omitidas?: string }) {
+  const [closed, setClosed] = useState<string | null>(null);
+  const key = `${aviso}|${n}|${omitidas}`;
   const m = aviso ? MESSAGES[aviso] : undefined;
-  if (!m) return null;
+
+  useEffect(() => {
+    if (!m) return;
+    // El aviso se quita de la dirección para que no vuelva a salir al recargar.
+    const url = new URL(location.href);
+    ["aviso", "n", "omitidas"].forEach((k) => url.searchParams.delete(k));
+    history.replaceState(history.state, "", url);
+    if (m.tone === "ok") {
+      const t = setTimeout(() => setClosed(key), 4500);
+      return () => clearTimeout(t);
+    }
+  }, [m, key]);
+
+  if (!m || closed === key) return null;
   return (
-    <p role={m.tone === "warn" ? "alert" : "status"}
-      className={`rounded-xl px-4 py-3 text-[15px] ${m.tone === "warn" ? "border border-primary" : "bg-surface"}`}>
-      {m.text(Number(n) || 0, Number(omitidas) || 0)}
-    </p>
+    <div className="pointer-events-none fixed inset-x-0 top-16 z-[70] flex justify-center px-4">
+      <p key={key} role={m.tone === "warn" ? "alert" : "status"}
+        className={`toast pointer-events-auto flex max-w-lg items-start gap-3 rounded-2xl px-4 py-3 text-[15px] shadow-[0_12px_32px_-12px_rgb(0_0_0/.8)] ${m.tone === "warn" ? "border-2 border-primary bg-bg" : "bg-[#2E3442]"}`}>
+        <span className="flex-1">{m.text(Number(n) || 0, Number(omitidas) || 0)}</span>
+        <button type="button" onClick={() => setClosed(key)} aria-label="Cerrar aviso" className="-m-1 grid size-8 flex-none place-items-center rounded-lg text-lg text-muted">×</button>
+      </p>
+    </div>
   );
 }

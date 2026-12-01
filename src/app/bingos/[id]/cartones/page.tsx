@@ -9,6 +9,7 @@ import { Field, StepFooter } from "@/components/ui/Field";
 import { Notice } from "@/components/bingo/Notice";
 import { CardView } from "@/components/bingo/CardView";
 import { ConfirmButton } from "@/components/bingo/ConfirmButton";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 const seedFrom = (id: string) => parseInt(id.replace(/-/g, "").slice(0, 8), 16);
 
@@ -43,7 +44,7 @@ export default async function CartonesPage({ params, searchParams }: { params: P
             {(Object.keys(CARD_SIZES) as CardSize[]).map((s) => {
               const a = songAdvice(s, songs.length);
               return (
-                <label key={s} className={`flex flex-col gap-1 rounded-xl border-[1.5px] border-line p-3 has-[:checked]:border-primary ${batch && s !== size ? "opacity-50" : "cursor-pointer"}`}>
+                <label key={s} className={`flex flex-col gap-1 rounded-xl border-[1.5px] border-line p-3 has-[:checked]:border-primary lift ${batch && s !== size ? "opacity-50" : "cursor-pointer"}`}>
                   <input type="radio" name="card_size" value={s} defaultChecked={size === s} disabled={Boolean(batch) && s !== size} className="sr-only" />
                   <b className="font-display text-2xl">{s}</b>
                   <span className="text-sm text-muted">{CARD_SIZES[s]} casillas</span>
@@ -55,7 +56,7 @@ export default async function CartonesPage({ params, searchParams }: { params: P
         </fieldset>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1"><Field label="¿Cuántos cartones?" name="card_count" type="number" min={1} max={1000} defaultValue={bingo.card_count} required /></div>
-          <button className="btn-ghost">Guardar</button>
+          <SubmitButton className="btn-ghost">Guardar</SubmitButton>
         </div>
         {left != null && <p className="text-sm text-muted">Te quedan {left} cartones este mes (tu plan permite {monthly.limit}). Regenerar también cuenta.</p>}
       </form>
@@ -77,7 +78,7 @@ export default async function CartonesPage({ params, searchParams }: { params: P
             <b className="text-lg">Vista previa</b>
             <p className="text-sm text-muted">{advice.ok ? "Así quedarán. Estos dos no se guardan: al generar se crean todos, distintos entre sí." : advice.message}</p>
             <form action={generateCardsAction.bind(null, bingo.id)}>
-              <button disabled={!advice.ok} className="btn-primary w-full disabled:opacity-50 sm:w-auto">Generar {bingo.card_count} cartones</button>
+              <SubmitButton disabled={!advice.ok} className="btn-primary w-full disabled:opacity-50 sm:w-auto">Generar {bingo.card_count} cartones</SubmitButton>
             </form>
           </>
         )}
@@ -110,7 +111,7 @@ export default async function CartonesPage({ params, searchParams }: { params: P
                 <Field label="Desde el cartón" name="desde" type="number" min={1} max={batch.card_count} defaultValue={1} />
                 <Field label="Hasta el cartón" name="hasta" type="number" min={1} max={batch.card_count} defaultValue={batch.card_count} />
               </div>
-              <button className="btn-primary w-full sm:w-auto">Descargar PDF</button>
+              <SubmitButton className="btn-primary w-full sm:w-auto">Descargar PDF</SubmitButton>
               <p className="text-sm text-muted">Imprime al 100 % (sin «ajustar a la página») para que las líneas de corte coincidan.</p>
             </form>
           )}

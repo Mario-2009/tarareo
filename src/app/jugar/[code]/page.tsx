@@ -8,6 +8,8 @@ import { tokenCookie } from "@/lib/game/cookie";
 import { PlayCard } from "@/components/game/PlayCard";
 import { LiveRefresh } from "@/components/game/LiveRefresh";
 import { Notice } from "@/components/bingo/Notice";
+import { Confetti } from "@/components/ui/Confetti";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Mi cartón", robots: { index: false } };
 
@@ -43,7 +45,7 @@ export default async function JugarCodePage({ params, searchParams }: { params: 
           <label className="flex flex-col gap-1.5 text-sm font-semibold">Tu nombre
             <input name="name" required maxLength={40} autoComplete="given-name" className="field font-normal" />
           </label>
-          <button className="btn-primary">Recibir mi cartón</button>
+          <SubmitButton className="btn-primary">Recibir mi cartón</SubmitButton>
         </form>
       </div>
     );
@@ -74,16 +76,16 @@ export default async function JugarCodePage({ params, searchParams }: { params: 
           <div className="text-[13px] text-muted">{pub.current_title ? `${pub.current_title} · ${pub.current_artist}` : "Si la tienes en tu cartón, tócala para marcarla"}</div>
         </div>
       </div>
-      {won.length > 0 && <p role="status" className="rounded-xl bg-primary px-4 py-3 font-semibold text-[#0E1116]">¡Has ganado {won.map((w) => (w.kind === "linea" ? "una línea" : "el bingo")).join(" y ")}!</p>}
+      {won.length > 0 && <p key={won.length} role="status" className="title-in relative rounded-xl bg-primary px-4 py-3 font-semibold text-[#0E1116]"><Confetti />¡Has ganado {won.map((w) => (w.kind === "linea" ? "una línea" : "el bingo")).join(" y ")}!</p>}
       {!won.length && lastWinner && pub.status !== "preparada" && <p className="rounded-xl bg-surface px-4 py-2.5 text-sm">Último premio: {lastWinner.kind === "linea" ? "línea" : "bingo"} del cartón {lastWinner.card}.</p>}
       <PlayCard id={view.participant_id} songs={view.songs} />
       <p className="text-center text-[13px] text-muted">{waiting ? "Tu aviso está en revisión." : "El organizador comprueba cada aviso con las canciones que ya han sonado."}</p>
       <div className="grid grid-cols-2 gap-2.5">
         <form action={claimAction.bind(null, code, pub.game_id, "linea")}>
-          <button disabled={!canClaim || pub.round_rule !== "linea"} className="min-h-14 w-full rounded-2xl bg-primary font-display text-xl font-bold text-[#0E1116] disabled:opacity-40">¡Línea!</button>
+          <SubmitButton disabled={!canClaim || pub.round_rule !== "linea"} className="min-h-14 w-full rounded-2xl bg-primary font-display text-xl font-bold text-[#0E1116] disabled:opacity-40">¡Línea!</SubmitButton>
         </form>
         <form action={claimAction.bind(null, code, pub.game_id, "bingo")}>
-          <button disabled={!canClaim} className="min-h-14 w-full rounded-2xl border-2 border-text font-display text-xl font-bold disabled:opacity-40">¡Bingo!</button>
+          <SubmitButton disabled={!canClaim} className="min-h-14 w-full rounded-2xl border-2 border-text font-display text-xl font-bold disabled:opacity-40">¡Bingo!</SubmitButton>
         </form>
       </div>
     </div>

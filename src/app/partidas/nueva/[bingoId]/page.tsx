@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getBingo, getCards, getEntitlement } from "@/lib/bingo/data";
 import { createGameAction } from "../../actions";
 import { Notice } from "@/components/bingo/Notice";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Nueva partida" };
 
@@ -27,11 +28,11 @@ export default async function NuevaPartidaPage({ params, searchParams }: { param
         <form action={createGameAction.bind(null, bingo.id)} className="flex flex-col gap-5">
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-semibold">¿Cómo sonará la música?</legend>
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border-[1.5px] border-line p-4 has-[:checked]:border-primary">
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border-[1.5px] border-line p-4 has-[:checked]:border-primary lift">
               <input type="radio" name="music" value="app" defaultChecked className="mt-1 size-5 accent-[var(--c-primary)]" />
               <span><b>Desde tu app de música</b><span className="block text-sm text-muted">La web te dice qué canción toca y te da un enlace para abrirla en Spotify o YouTube Music.</span></span>
             </label>
-            <label className={`flex items-start gap-3 rounded-xl border-[1.5px] border-line p-4 has-[:checked]:border-primary ${withAudio ? "cursor-pointer" : "opacity-50"}`}>
+            <label className={`flex items-start gap-3 rounded-xl border-[1.5px] border-line p-4 has-[:checked]:border-primary lift ${withAudio ? "cursor-pointer" : "opacity-50"}`}>
               <input type="radio" name="music" value="mp3" disabled={!withAudio} className="mt-1 size-5 accent-[var(--c-primary)]" />
               <span><b>Con tus MP3</b><span className="block text-sm text-muted">{withAudio ? `${withAudio} de ${songs.length} canciones tienen MP3; las demás se ponen desde tu app.` : "Este bingo no tiene MP3. Puedes subirlos en el paso Canciones."}</span></span>
             </label>
@@ -44,7 +45,7 @@ export default async function NuevaPartidaPage({ params, searchParams }: { param
             Mostrar el título de la canción en la pantalla pública mientras suena
           </label>
           {left != null && <p className="text-sm text-muted">Te quedan {left} partidas este mes.</p>}
-          <button disabled={left === 0} className="btn-primary disabled:opacity-50">Crear partida</button>
+          <SubmitButton disabled={left === 0} className="btn-primary disabled:opacity-50">Crear partida</SubmitButton>
         </form>
       )}
     </div>
