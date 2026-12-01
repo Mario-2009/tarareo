@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getBingo } from "@/lib/bingo/data";
 import { markReady } from "../../actions";
 import { GAME_TYPES, PLAY_MODES, songAdvice } from "@/lib/bingo/config";
@@ -26,7 +27,7 @@ export default async function RevisarPage({ params, searchParams }: { params: Pr
           <div key={k} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
             <dt className="w-28 flex-none text-sm text-muted">{k}</dt>
             <dd className="min-w-0 flex-1">{v}</dd>
-            <a href={`/bingos/${bingo.id}/${step}`} className="tap rounded-lg px-2 text-sm font-semibold text-primary">Cambiar</a>
+            <Link href={`/bingos/${bingo.id}/${step}`} className="tap rounded-lg px-2 text-sm font-semibold text-primary">Cambiar</Link>
           </div>
         ))}
       </dl>
@@ -34,7 +35,7 @@ export default async function RevisarPage({ params, searchParams }: { params: Pr
       <div className="flex flex-col items-start gap-3 rounded-2xl bg-surface p-4">
         <b>¿Todo listo?</b>
         <p className="text-[15px] text-muted">Dirige la partida desde el móvil: los invitados entran con un código o un QR, y la pantalla pública se puede proyectar en la tele.</p>
-        <a href={`/partidas/nueva/${bingo.id}`} className="btn-primary">Empezar partida</a>
+        <Link href={`/partidas/nueva/${bingo.id}`} className="btn-primary">Empezar partida</Link>
         <span className="text-sm text-muted">Compartir el bingo con otros organizadores: próximamente.</span>
       </div>
       <form action={markReady.bind(null, bingo.id)}>

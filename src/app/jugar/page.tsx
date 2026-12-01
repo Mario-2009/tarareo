@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { joinAction } from "./actions";
 import { Notice } from "@/components/bingo/Notice";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Unirme a una partida" };
 
@@ -18,7 +19,7 @@ export default async function JugarPage({ searchParams }: { searchParams: Promis
         <label className="flex flex-col gap-1.5 text-sm font-semibold">Tu nombre
           <input name="name" required maxLength={40} autoComplete="given-name" className="field font-normal" />
         </label>
-        <button className="btn-primary">Entrar</button>
+        <SubmitButton className="btn-primary">Entrar</SubmitButton>
       </form>
       <p className="text-sm text-muted">No hace falta crear una cuenta ni instalar nada.</p>
     </div>

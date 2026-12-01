@@ -5,6 +5,7 @@ import { publishSite, saveDraftSite, discardDraft } from "../actions";
 import { Notice } from "@/components/bingo/Notice";
 import { Logo } from "@/components/Logo";
 import { ConfirmButton } from "@/components/bingo/ConfirmButton";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Identidad y contenidos" };
 
@@ -66,7 +67,7 @@ export default async function IdentidadPage({ searchParams }: { searchParams: Pr
               </div>
             ))}
           </fieldset>
-          <button className="btn-primary self-start">Guardar borrador</button>
+          <SubmitButton className="btn-primary self-start">Guardar borrador</SubmitButton>
         </form>
 
         <aside className="flex flex-col gap-2 xl:sticky xl:top-4">

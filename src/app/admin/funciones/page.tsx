@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requirePerm } from "@/lib/admin";
 import { saveMatrix } from "../actions";
 import { Notice } from "@/components/bingo/Notice";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Funciones y límites" };
 
@@ -58,7 +59,7 @@ export default async function FuncionesPage({ searchParams }: { searchParams: Pr
             </tbody>
           </table>
         </div>
-        <button className="btn-primary self-start">Guardar cambios</button>
+        <SubmitButton className="btn-primary self-start">Guardar cambios</SubmitButton>
       </form>
       <p className="text-sm text-muted">Desactivar una función la quita para todos los planes sin borrar su configuración. Las funciones nuevas (por ejemplo, la IA) aparecerán aquí cuando se programen.</p>
     </>

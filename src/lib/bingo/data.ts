@@ -2,6 +2,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import type { CardSize } from "./config";
+import { getMyEntitlements } from "@/lib/account";
 
 export type Round = { name: string; rule: "linea" | "bingo"; prize: string };
 export type Bingo = {
@@ -73,9 +74,7 @@ export async function getTemplates() {
 }
 
 export async function getEntitlement(key: string) {
-  const { supabase, user } = await getUser();
-  if (!supabase || !user) return { allowed: false, limit: 0 as number | null, used: 0 };
-  const { data } = await supabase.rpc("get_entitlement", { p_user: user.id, p_feature: key });
-  const r = Array.isArray(data) ? data[0] : data;
-  return { allowed: Boolean(r?.allowed), limit: (r?.limit_value ?? null) as number | null, used: (r?.used ?? 0) as number };
+  const all = await getMyEntitlements();
+  const e = all.find((x) => x.feature.key === key)?.e;
+  return { allowed: Boolean(e?.allowed), limit: (e?.limit ?? null) as number | null, used: e?.used ?? 0 };
 }

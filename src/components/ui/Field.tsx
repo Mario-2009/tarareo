@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 export function Field({ label, name, defaultValue, hint, required, maxLength, placeholder, textarea, type = "text", min, max }: {
   label: string; name: string; defaultValue?: string | number | null; hint?: string; required?: boolean; maxLength?: number;
   placeholder?: string; textarea?: boolean; type?: string; min?: number; max?: number;
@@ -27,8 +29,8 @@ export function Select({ label, name, defaultValue, options }: { label: string; 
 export function StepFooter({ backHref, submitLabel, nextHref }: { backHref?: string; submitLabel?: string; nextHref?: string }) {
   return (
     <div className="sticky bottom-0 -mx-5 mt-2 grid grid-cols-[1fr_2fr] gap-2.5 border-t border-line bg-bg px-5 py-3 md:static md:mx-0 md:border-0 md:px-0">
-      {backHref ? <a href={backHref} className="btn-ghost">Atrás</a> : <span />}
-      {submitLabel ? <button className="btn-primary">{submitLabel}</button> : nextHref ? <a href={nextHref} className="btn-primary">Siguiente</a> : <span />}
+      {backHref ? <Link href={backHref} className="btn-ghost">Atrás</Link> : <span />}
+      {submitLabel ? <SubmitButton className="btn-primary">{submitLabel}</SubmitButton> : nextHref ? <Link href={nextHref} className="btn-primary">Siguiente</Link> : <span />}
     </div>
   );
 }

@@ -43,7 +43,7 @@ export function PlayCard({ id, songs }: { id: string; songs: { title: string; ar
           const on = marked.includes(i);
           return (
             <button key={i} type="button" onClick={() => toggle(i)} aria-pressed={on}
-              className={`flex min-w-0 flex-col justify-between rounded-xl p-2 text-left ${side === 5 ? "min-h-20" : "min-h-24"} ${on ? "bg-primary text-[#0E1116]" : "bg-surface"}`}>
+              className={`flex min-w-0 flex-col justify-between rounded-xl p-2 text-left ${side === 5 ? "min-h-20" : "min-h-24"} ${on ? "pop bg-primary text-[#0E1116]" : "bg-surface"} transition-colors`}>
               <b className={`${side === 5 ? "text-[11.5px]" : "text-[13px]"} leading-tight hyphens-auto [overflow-wrap:anywhere]`}>{s.title}</b>
               <span className="text-[11.5px] leading-tight opacity-80">{s.artist}</span>
             </button>

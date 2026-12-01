@@ -3,6 +3,7 @@ import { PERMS, requirePerm } from "@/lib/admin";
 import { addAdmin, changeAdminRole, removeAdmin, saveRolePermissions } from "../actions";
 import { Notice } from "@/components/bingo/Notice";
 import { ConfirmButton } from "@/components/bingo/ConfirmButton";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Administradores" };
 
@@ -27,7 +28,7 @@ export default async function AdministradoresPage({ searchParams }: { searchPara
               <>
                 <form action={changeAdminRole.bind(null, a.user_id)} className="flex gap-2">
                   <select name="role" defaultValue={a.role_id} aria-label={`Rol de ${a.email}`} className="field w-auto bg-bg">{roleOptions}</select>
-                  <button className="btn-ghost !min-h-12">Cambiar</button>
+                  <SubmitButton className="btn-ghost !min-h-12">Cambiar</SubmitButton>
                 </form>
                 <ConfirmButton action={removeAdmin.bind(null, a.user_id)} label="Quitar acceso" confirmLabel="Sí, quitar" className="tap rounded-xl border border-line px-3 text-sm font-semibold" />
               </>
@@ -40,7 +41,7 @@ export default async function AdministradoresPage({ searchParams }: { searchPara
           <input name="email" type="email" required className="field font-normal" />
         </label>
         <select name="role" defaultValue="soporte" aria-label="Rol" className="field w-auto bg-bg">{roleOptions}</select>
-        <button className="btn-primary !min-h-12">Añadir</button>
+        <SubmitButton className="btn-primary !min-h-12">Añadir</SubmitButton>
       </form>
 
       <form action={saveRolePermissions} className="flex flex-col gap-3">
@@ -63,7 +64,7 @@ export default async function AdministradoresPage({ searchParams }: { searchPara
           </table>
         </div>
         <p className="text-sm text-muted">El superadministrador siempre tiene todos los permisos. Siempre queda al menos uno, y nadie puede quitarse su propio acceso.</p>
-        <button className="btn-primary self-start">Guardar permisos</button>
+        <SubmitButton className="btn-primary self-start">Guardar permisos</SubmitButton>
       </form>
     </>
   );

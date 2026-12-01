@@ -56,3 +56,44 @@ body { background: var(--c-bg); color: var(--c-text); font-family: var(--font-bo
 @keyframes eq { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
 .eq { transform-origin: bottom; animation: eq 1.1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .eq { animation: none; } }
+
+/* ---------- Movimiento ----------
+   Todo es corto y sutil. Con «reducir movimiento» activado en el sistema, se desactiva. */
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(.92); } 70% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-primary) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(.85); } }
+@keyframes confetti { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+@keyframes bar { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+
+.animate-page { animation: fade-up .28s ease-out both; }
+.animate-in { animation: fade-up .32s ease-out both; }
+.pop { animation: pop .32s ease-out; }
+.pulse { animation: pulse-ring 1.4s ease-out infinite; }
+.toast { animation: toast-in .25s ease-out both; }
+.title-in { animation: fade-up .5s cubic-bezier(.2, .8, .2, 1) both; }
+.skeleton {
+  border-radius: 14px;
+  background: linear-gradient(90deg, var(--c-surface) 0%, color-mix(in srgb, var(--c-surface) 70%, var(--c-text) 8%) 50%, var(--c-surface) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.lift { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+@media (hover: hover) { .lift:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .7); } }
+.loader-bar { transform-origin: bottom; animation: bar 0.9s ease-in-out infinite; }
+.nav-progress { transform-origin: left; animation: progress 8s cubic-bezier(.1, .7, .2, 1) forwards; }
+.confetti-piece { position: absolute; animation: confetti 1.2s cubic-bezier(.2, .7, .3, 1) forwards; }
+a, button, summary { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), .btn-primary, .btn-ghost, .tap { transition: transform .12s ease, background-color .15s ease, opacity .15s ease, border-color .15s ease; }
+button:not(:disabled):active, a.tap:active { transform: scale(.97); }
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] > *:not(summary) { animation: fade-in .2s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page, .animate-in, .pop, .pulse, .toast, .title-in, .skeleton, .loader-bar, .nav-progress, .confetti-piece, details[open] > *:not(summary) { animation: none !important; }
+  .lift, button, .btn-primary, .btn-ghost, .tap { transition: none !important; }
+}

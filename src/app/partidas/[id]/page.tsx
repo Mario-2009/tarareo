@@ -7,6 +7,7 @@ import { Player } from "@/components/game/Player";
 import { LiveRefresh } from "@/components/game/LiveRefresh";
 import { Notice } from "@/components/bingo/Notice";
 import { ConfirmButton } from "@/components/bingo/ConfirmButton";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Partida", robots: { index: false } };
 
@@ -52,21 +53,21 @@ export default async function PartidaPage({ params, searchParams }: { params: Pr
 
           <form action={controlAction.bind(null, id, "show_title", game.show_title ? 0 : 1)} className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-2">
             <span className="text-[15px]">Título en la pantalla pública: <b>{game.show_title ? "visible" : "oculto"}</b></span>
-            <button className="tap rounded-xl px-3 text-sm font-semibold text-primary">{game.show_title ? "Ocultar" : "Mostrar"}</button>
+            <SubmitButton className="tap rounded-xl px-3 text-sm font-semibold text-primary">{game.show_title ? "Ocultar" : "Mostrar"}</SubmitButton>
           </form>
 
           <section className="flex flex-col gap-3" aria-labelledby="avisos">
             <h2 id="avisos" className="font-semibold">Avisos {pending.length > 0 && <span className="ml-1 rounded-full bg-primary px-2 text-sm text-[#0E1116]">{pending.length}</span>}</h2>
             {pending.map((c) => (
-              <div key={c.id} className="flex flex-col gap-2.5 rounded-[18px] border-2 border-primary p-4">
+              <div key={c.id} className="pulse animate-in flex flex-col gap-2.5 rounded-[18px] border-2 border-primary p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <b className="font-display text-xl">¡{c.kind === "linea" ? "Línea" : "Bingo"}! · Cartón {String(c.card_number).padStart(3, "0")}</b>
                   <span className="text-sm text-muted">{c.name ?? "Cartón impreso"}</span>
                 </div>
                 <p className={`text-[15px] ${c.valid ? "" : "text-primary"}`}>{c.valid ? "✓ Comprobado: todas sus canciones ya han sonado." : "✗ No es válido: le faltan canciones por sonar."}</p>
                 <div className="grid grid-cols-[1fr_1.6fr] gap-2">
-                  <form action={resolveClaimAction.bind(null, id, c.id, false)}><button className="btn-ghost w-full !border-line">Rechazar</button></form>
-                  <form action={resolveClaimAction.bind(null, id, c.id, true)}><button disabled={!c.valid} className="btn-primary w-full disabled:opacity-40">Confirmar ganador</button></form>
+                  <form action={resolveClaimAction.bind(null, id, c.id, false)}><SubmitButton className="btn-ghost w-full !border-line">Rechazar</SubmitButton></form>
+                  <form action={resolveClaimAction.bind(null, id, c.id, true)}><SubmitButton disabled={!c.valid} className="btn-primary w-full disabled:opacity-40">Confirmar ganador</SubmitButton></form>
                 </div>
               </div>
             ))}
@@ -79,7 +80,7 @@ export default async function PartidaPage({ params, searchParams }: { params: Pr
                   {round.rule === "linea" && <option value="linea">Línea</option>}
                   <option value="bingo">Bingo</option>
                 </select>
-                <button className="btn-ghost">Comprobar</button>
+                <SubmitButton className="btn-ghost">Comprobar</SubmitButton>
               </form>
             )}
             {claims.filter((c) => c.status !== "pendiente").length > 0 && (

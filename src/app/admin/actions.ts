@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { can, getAdmin, type Perm } from "@/lib/admin";
@@ -15,7 +15,8 @@ async function admin(p: Perm | Perm[], back: string) {
   return a;
 }
 
-function done(path: string, aviso: string): never {
+function done(path: string, aviso: string, tag?: "site" | "plans"): never {
+  if (tag) updateTag(tag);
   revalidatePath("/", "layout");
   redirect(`${path}?aviso=${aviso}`);
 }
@@ -60,7 +61,7 @@ export async function saveDraftSite(form: FormData) {
 export async function publishSite() {
   const { supabase } = await admin(["identity", "content"], "/admin/identidad");
   const { error } = await supabase.rpc("admin_publish_site");
-  done("/admin/identidad", error ? dbError(error.message) : "publicado");
+  done("/admin/identidad", error ? dbError(error.message) : "publicado", "site");
 }
 
 export async function discardDraft() {
@@ -95,7 +96,7 @@ export async function createPlan(form: FormData) {
   const id = `${base}-${Date.now().toString(36).slice(-4)}`;
   // Un plan nuevo empieza inactivo y sin funciones: se activa cuando está configurado.
   const { error } = await supabase.from("plans").insert({ id, ...fields, is_active: false });
-  done("/admin/planes", error ? dbError(error.message) : "plan-creado");
+  done("/admin/planes", error ? dbError(error.message) : "plan-creado", "plans");
 }
 
 export async function updatePlan(id: string, form: FormData) {
@@ -103,19 +104,19 @@ export async function updatePlan(id: string, form: FormData) {
   const fields = planFields(form);
   if (!fields.name) done("/admin/planes", "nombre");
   const { error } = await supabase.from("plans").update(fields).eq("id", id);
-  done("/admin/planes", error ? dbError(error.message) : "guardado");
+  done("/admin/planes", error ? dbError(error.message) : "guardado", "plans");
 }
 
 export async function makeDefaultPlan(id: string) {
   const { supabase } = await admin("plans", "/admin/planes");
   const { error } = await supabase.rpc("admin_set_default_plan", { p_plan: id });
-  done("/admin/planes", error ? dbError(error.message) : "guardado");
+  done("/admin/planes", error ? dbError(error.message) : "guardado", "plans");
 }
 
 export async function deletePlan(id: string) {
   const { supabase } = await admin("plans", "/admin/planes");
   const { error } = await supabase.from("plans").delete().eq("id", id);
-  done("/admin/planes", error ? dbError(error.message) : "plan-borrado");
+  done("/admin/planes", error ? dbError(error.message) : "plan-borrado", "plans");
 }
 
 // ---------------- Funciones y límites ----------------
@@ -145,7 +146,7 @@ export async function saveMatrix(form: FormData) {
       if (e) done("/admin/funciones", dbError(e.message));
     }
   }
-  done("/admin/funciones", "guardado");
+  done("/admin/funciones", "guardado", "plans");
 }
 
 // ---------------- Usuarios ----------------

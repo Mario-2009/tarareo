@@ -23,20 +23,20 @@ export default async function Home() {
     <>
       <section className="mx-auto grid max-w-6xl gap-8 px-5 pb-12 pt-4 md:grid-cols-2 md:items-center md:pt-12">
         <div className="flex flex-col gap-4">
-          <h1 className="font-display text-[38px] font-bold leading-[1.04] tracking-tight text-balance md:text-6xl">{site.home.heroTitle}</h1>
-          <p className="max-w-xl text-base leading-relaxed text-muted md:text-lg">{site.home.heroText}</p>
-          <div className="flex flex-wrap gap-3">
+          <h1 className="animate-in font-display text-[38px] font-bold leading-[1.04] tracking-tight text-balance md:text-6xl">{site.home.heroTitle}</h1>
+          <p className="animate-in max-w-xl text-base leading-relaxed text-muted md:text-lg" style={{ animationDelay: "80ms" }}>{site.home.heroText}</p>
+          <div className="animate-in flex flex-wrap gap-3" style={{ animationDelay: "160ms" }}>
             <Link href={user ? "/mis-bingos" : "/entrar?modo=registro"} className="btn-primary w-full sm:w-auto">{site.home.cta}</Link>
             <Link href="/jugar" className="btn-ghost w-full sm:w-auto">Unirme a una partida</Link>
           </div>
         </div>
-        <figure className="rounded-3xl bg-surface p-4 md:p-6">
+        <figure className="animate-in rounded-3xl bg-surface p-4 md:p-6" style={{ animationDelay: "220ms" }}>
           <figcaption className="mb-2 flex justify-between text-[13px] text-muted">
             <span>Cartón de ejemplo</span><span className="font-semibold text-primary">¡A una de línea!</span>
           </figcaption>
           <div className="mb-2 grid h-10 grid-cols-4 items-end gap-1.5" aria-hidden="true">
             {BARS.map((h, i) => (
-              <div key={i} style={{ height: `${h}%` }} className={`rounded-t-md rounded-b-sm ${h >= 75 ? "bg-primary" : "bg-meter"}`} />
+              <div key={i} style={{ height: `${h}%`, animationDelay: `${i * 0.2}s`, animationDuration: "2.4s" }} className={`loader-bar rounded-t-md rounded-b-sm ${h >= 75 ? "bg-primary" : "bg-meter"}`} />
             ))}
           </div>
           <ul className="grid grid-cols-4 gap-1.5 text-[11.5px] leading-tight">

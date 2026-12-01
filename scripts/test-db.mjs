@@ -251,5 +251,14 @@ await as(U3, async () => {
   ok((await q(`update public.plans set name = 'X' where id = 'free'`)).affectedRows === 0, 'soporte no puede cambiar un plan');
   ok(!!(await err(() => q(`select public.admin_stats()`))) === false, 'soporte ve las estadísticas');
 });
+
+// ---- Rendimiento ----
+await as(U5, async () => {
+  const rows = (await q(`select * from public.get_my_entitlements()`)).rows;
+  ok(rows.length === 12 && rows.find((r) => r.key === 'pdf').allowed === true, 'todos los límites propios en una sola consulta');
+});
+await as('', async () => {
+  ok(!!(await err(() => q(`select * from public.get_my_entitlements()`))), 'sin sesión no se pueden consultar límites');
+});
 console.log(fails ? `${fails} fallos` : 'Todo correcto');
 process.exit(fails ? 1 : 0);

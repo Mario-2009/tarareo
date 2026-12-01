@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CardView } from "./CardView";
 import { FONTS, contrast, type Design, type FontKey } from "@/lib/bingo/design";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 type TemplateOption = { id: string; name: string; design: Partial<Design>; locked: boolean; own: boolean };
 
@@ -90,7 +91,7 @@ export function DesignEditor({ initial, templates, sample, cells, urls, action, 
           </div>
         </fieldset>
         <p className="text-xs text-muted">Sube solo imágenes que tengas derecho a usar. Las fotos de personas, solo con su permiso.</p>
-        <button className="btn-primary w-full sm:w-auto">Guardar diseño</button>
+        <SubmitButton className="btn-primary w-full sm:w-auto">Guardar diseño</SubmitButton>
       </div>
 
       <div className="order-first flex flex-col gap-2 xl:sticky xl:top-4 xl:order-last">
