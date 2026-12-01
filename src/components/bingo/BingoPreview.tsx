@@ -2,7 +2,7 @@ import { CARD_SIZES, songAdvice, type CardSize } from "@/lib/bingo/config";
 import type { Bingo, Song } from "@/lib/bingo/data";
 
 // Vista previa del bingo mientras se crea: datos y cómo se verán las casillas.
-// Los cartones definitivos (únicos y numerados) se generan en la fase 3.
+// Los cartones definitivos (únicos y numerados) se generan en el paso Cartones.
 export function BingoPreview({ bingo, songs }: { bingo: Bingo; songs: Song[] }) {
   const size = bingo.card_size as CardSize;
   const cells = CARD_SIZES[size];
@@ -26,7 +26,7 @@ export function BingoPreview({ bingo, songs }: { bingo: Bingo; songs: Song[] }) 
         })}
       </div>
       <p className={`text-sm ${advice.ok ? "text-muted" : "text-primary"}`}>{advice.message}</p>
-      <p className="text-xs text-muted">Vista previa con las primeras canciones. Los cartones únicos se generan en el siguiente bloque de desarrollo.</p>
+      <p className="text-xs text-muted">Vista previa con las primeras canciones. Los cartones únicos se generan en el paso Cartones.</p>
     </aside>
   );
 }

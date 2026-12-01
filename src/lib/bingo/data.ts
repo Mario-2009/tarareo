@@ -6,7 +6,7 @@ import type { CardSize } from "./config";
 export type Round = { name: string; rule: "linea" | "bingo"; prize: string };
 export type Bingo = {
   id: string; name: string; description: string; theme: string; category: string; language: string; audience: string;
-  card_size: CardSize; card_count: number; play_mode: "digital" | "impreso" | "ambos";
+  design: unknown; card_size: CardSize; card_count: number; play_mode: "digital" | "impreso" | "ambos";
   game_type: "clasico" | "lineas" | "completo" | "rondas"; rounds: Round[]; status: "borrador" | "listo";
   created_at: string; updated_at: string;
 };
@@ -47,4 +47,35 @@ export async function getLibrary(filters: { q?: string; decada?: string; genero?
     (!filters.idioma || s.language === filters.idioma) &&
     (!filters.artista || s.artist === filters.artista));
   return { songs, facets };
+}
+
+export type CardRow = { number: number; song_ids: string[] };
+export type Template = { id: string; name: string; design: Record<string, unknown>; is_premium: boolean; owner_id: string | null };
+
+// Último lote de cartones de un bingo (solo se guarda uno) y sus cartones en el rango pedido.
+export async function getCards(bingoId: string, range?: { from: number; to: number }) {
+  const { supabase } = await getUser();
+  if (!supabase) return { batch: null, cards: [] as CardRow[] };
+  const { data: batch } = await supabase.from("card_batches").select("id, card_size, card_count, created_at")
+    .eq("bingo_id", bingoId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!batch) return { batch: null, cards: [] as CardRow[] };
+  let q = supabase.from("cards").select("number, song_ids").eq("batch_id", batch.id).order("number");
+  if (range) q = q.gte("number", range.from).lte("number", range.to);
+  const { data } = await q.limit(1000);
+  return { batch: batch as { id: string; card_size: string; card_count: number; created_at: string }, cards: (data ?? []) as CardRow[] };
+}
+
+export async function getTemplates() {
+  const { supabase } = await getUser();
+  if (!supabase) return [] as Template[];
+  const { data } = await supabase.from("design_templates").select("id, name, design, is_premium, owner_id").order("sort_order").order("created_at");
+  return (data ?? []) as Template[];
+}
+
+export async function getEntitlement(key: string) {
+  const { supabase, user } = await getUser();
+  if (!supabase || !user) return { allowed: false, limit: 0 as number | null, used: 0 };
+  const { data } = await supabase.rpc("get_entitlement", { p_user: user.id, p_feature: key });
+  const r = Array.isArray(data) ? data[0] : data;
+  return { allowed: Boolean(r?.allowed), limit: (r?.limit_value ?? null) as number | null, used: (r?.used ?? 0) as number };
 }

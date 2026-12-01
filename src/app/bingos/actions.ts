@@ -61,7 +61,8 @@ export async function addSong(id: string, songId: string) {
 export async function removeSong(id: string, songId: string) {
   const { supabase } = await session();
   if (!uuid.safeParse(id).success || !uuid.safeParse(songId).success) return;
-  await supabase.from("bingo_songs").delete().eq("bingo_id", id).eq("song_id", songId);
+  const { error } = await supabase.from("bingo_songs").delete().eq("bingo_id", id).eq("song_id", songId);
+  if (error?.message.includes("locked:cartones")) back(id, "canciones", "canciones-bloqueadas");
   revalidatePath(`/bingos/${id}`, "layout");
 }
 
@@ -139,8 +140,13 @@ export async function updateCartones(id: string, form: FormData) {
   const size = String(form.get("card_size"));
   const count = Math.round(Number(form.get("card_count")));
   if (!uuid.safeParse(id).success || !(size in CARD_SIZES) || !(count >= 1 && count <= 1000)) back(id, "cartones", "error");
+  const [{ data: current }, { count: generated }] = await Promise.all([
+    supabase.from("bingos").select("card_size").eq("id", id).single(),
+    supabase.from("cards").select("*", { count: "exact", head: true }).eq("bingo_id", id),
+  ]);
+  if (generated && current?.card_size !== size) back(id, "cartones", "cartones-existentes");
   await supabase.from("bingos").update({ card_size: size as CardSize, card_count: count }).eq("id", id);
-  back(id, "diseno");
+  back(id, "cartones", "guardado");
 }
 
 const roundSchema = z.object({ name: z.string().trim().min(1).max(60), rule: z.enum(["linea", "bingo"]), prize: text(120) });

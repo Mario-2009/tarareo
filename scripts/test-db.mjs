@@ -109,5 +109,37 @@ await as(U4, async () => {
   ok(!!(await err(() => q(`insert into public.songs (owner_id, title) values (null, 'Al catálogo')`))), 'no puede escribir en el catálogo común');
 });
 
+
+// ---- Fase 3: cartones, plantillas ----
+const U5 = '55555555-5555-5555-5555-555555555555';
+await q(`insert into auth.users values ($1,'e@x.es','{}')`, [U5]);
+await as(U5, async () => {
+  const b = (await q(`insert into public.bingos (name, card_size) values ('Con cartones', '3x3') returning id`)).rows[0].id;
+  const vals = Array.from({ length: 20 }, (_, i) => `(auth.uid(), 'Tema ${i}', 'Grupo')`).join(',');
+  const ids = (await q(`insert into public.songs (owner_id, title, artist) values ${vals} returning id`)).rows.map((r) => r.id);
+  for (const id of ids) await q(`insert into public.bingo_songs (bingo_id, song_id) values ($1, $2)`, [b, id]);
+  const card = (n, off) => ({ number: n, song_ids: ids.slice(off, off + 9), fingerprint: `f${n}` });
+  const batch = Array.from({ length: 60 }, (_, i) => card(i + 1, i % 11));
+  ok(!(await err(() => q(`select public.save_card_batch($1, $2::jsonb)`, [b, JSON.stringify(batch)]))), 'guarda 60 cartones');
+  ok((await q(`select count(*)::int n from public.cards where bingo_id=$1`, [b])).rows[0].n === 60, 'los 60 cartones están en la base de datos');
+  const used = (await q(`select used from public.get_entitlement(auth.uid(), 'cartones_mes')`)).rows[0].used;
+  ok(used === 60, 'se descuentan 60 cartones del mes');
+  const e = await err(() => q(`select public.save_card_batch($1, $2::jsonb)`, [b, JSON.stringify(batch)]));
+  ok(e && e.includes('limit:cartones_mes'), 'regenerar 60 más supera los 100 del mes y se bloquea');
+  ok((await q(`select count(*)::int n from public.cards where bingo_id=$1`, [b])).rows[0].n === 60, 'si se bloquea, los cartones anteriores siguen intactos');
+  const foreign = [{ number: 1, song_ids: [...ids.slice(0, 8), '00000000-0000-0000-0000-000000000000'], fingerprint: 'x' }];
+  ok(!!(await err(() => q(`select public.save_card_batch($1, $2::jsonb)`, [b, JSON.stringify(foreign)]))), 'rechaza cartones con canciones que no son del bingo');
+  const del = await err(() => q(`delete from public.bingo_songs where bingo_id=$1 and song_id=$2`, [b, ids[0]]));
+  ok(del && del.includes('locked:cartones'), 'no se puede quitar una canción que está en los cartones');
+  ok((await q(`select count(*)::int n from public.design_templates where owner_id is null`)).rows[0].n === 5, 've las 5 plantillas oficiales');
+  const t = await err(() => q(`insert into public.design_templates (owner_id, name, design) values (auth.uid(), 'Mía', '{}')`));
+  ok(t && t.includes('feature:personalizacion'), 'el plan gratuito no puede guardar plantillas propias');
+  ok(!(await err(() => q(`delete from public.bingos where id=$1`, [b]))), 'borrar un bingo con cartones funciona');
+  ok((await q(`select count(*)::int n from public.cards`)).rows[0].n === 0, 'y se borran sus cartones');
+});
+await as(U4, async () => {
+  ok((await q(`select count(*)::int n from public.cards`)).rows[0].n === 0, 'otro usuario no ve cartones ajenos');
+});
+
 console.log(fails ? `${fails} fallos` : 'Todo correcto');
 process.exit(fails ? 1 : 0);
