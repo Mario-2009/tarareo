@@ -17,7 +17,10 @@ export default async function MisBingosPage({ searchParams }: { searchParams: Pr
   if (!supabase) return <p className="mx-auto max-w-2xl px-5 py-10">La web todavía no está conectada a la base de datos.</p>;
   let query = supabase.from("bingos").select("id,name,theme,card_size,play_mode,status,updated_at,bingo_songs(count)").order("updated_at", { ascending: false });
   if (sp.estado === "borrador" || sp.estado === "listo") query = query.eq("status", sp.estado);
-  const { data } = await query;
+  const [{ data }, { data: games }] = await Promise.all([
+    query,
+    supabase.from("games").select("id, code, status, bingos(name)").neq("status", "terminada").order("created_at", { ascending: false }).limit(5),
+  ]);
   const q = sp.q?.trim().toLowerCase() ?? "";
   const rows = ((data ?? []) as unknown as Row[]).filter((b) => !q || `${b.name} ${b.theme}`.toLowerCase().includes(q));
   const saved = acc?.entitlements.find((x) => x.feature.key === "bingos_guardados")?.e;
@@ -35,6 +38,17 @@ export default async function MisBingosPage({ searchParams }: { searchParams: Pr
           : <Link href="/bingos/nuevo" className="btn-primary">Nuevo bingo</Link>}
       </div>
       <Notice aviso={sp.aviso} />
+      {(games ?? []).length > 0 && (
+        <section className="flex flex-col gap-2 rounded-2xl border-2 border-primary p-4">
+          <b>Partidas abiertas</b>
+          {(games ?? []).map((g) => (
+            <Link key={g.id} href={`/partidas/${g.id}`} className="tap justify-between gap-3 rounded-xl bg-surface px-3">
+              <span className="truncate">{(g.bingos as unknown as { name: string } | null)?.name}</span>
+              <span className="text-sm text-muted whitespace-nowrap">código {g.code} · {g.status === "preparada" ? "preparada" : g.status === "pausada" ? "en pausa" : "en juego"}</span>
+            </Link>
+          ))}
+        </section>
+      )}
       {total > 0 && (
         <form className="flex flex-wrap gap-2" role="search">
           <label className="sr-only" htmlFor="q">Buscar bingo</label>
@@ -67,6 +81,7 @@ export default async function MisBingosPage({ searchParams }: { searchParams: Pr
               </Link>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/bingos/${b.id}/canciones`} className="tap rounded-xl bg-[#2E3442] px-3 text-sm font-semibold">Editar</Link>
+                <Link href={`/partidas/nueva/${b.id}`} className="tap rounded-xl bg-primary px-3 text-sm font-semibold text-[#0E1116]">Jugar</Link>
                 <form action={duplicateBingo.bind(null, b.id)}><button className="tap rounded-xl bg-[#2E3442] px-3 text-sm font-semibold">Duplicar</button></form>
                 <ConfirmButton action={deleteBingo.bind(null, b.id)} label="Borrar" confirmLabel="Sí, borrar" className="tap rounded-xl border border-line px-3 text-sm font-semibold" />
               </div>

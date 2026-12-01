@@ -10,9 +10,9 @@ export type Bingo = {
   game_type: "clasico" | "lineas" | "completo" | "rondas"; rounds: Round[]; status: "borrador" | "listo";
   created_at: string; updated_at: string;
 };
-export type Song = { id: string; title: string; artist: string; album: string; year: number | null; genre: string; language: string; owner_id: string | null };
+export type Song = { id: string; title: string; artist: string; album: string; year: number | null; genre: string; language: string; owner_id: string | null; audio_path?: string | null };
 
-const SONG_COLS = "id,title,artist,album,year,genre,language,owner_id";
+const SONG_COLS = "id,title,artist,album,year,genre,language,owner_id,audio_path";
 
 // Bingo propio con su lista de canciones. Si no es tuyo, la base de datos no lo devuelve y se responde 404.
 export const getBingo = cache(async (id: string) => {
