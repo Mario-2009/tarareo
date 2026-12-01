@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL, isSupabaseConfigured } from "@/lib/env";
 
-const PRIVATE = ["/mis-bingos", "/cuenta", "/admin"];
+const PRIVATE = ["/mis-bingos", "/bingos", "/cuenta", "/admin"];
 
 // Refresca la sesión en cada petición y manda a /entrar a quien no ha iniciado sesión.
 // Los permisos de administración NO se deciden aquí: se comprueban en el servidor y en la base de datos.
