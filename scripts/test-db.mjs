@@ -12,7 +12,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
 await db.exec(`
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth;
-create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
+create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, last_sign_in_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 grant usage on schema auth, public to anon, authenticated, service_role;
@@ -24,7 +24,7 @@ alter default privileges in schema public grant execute on functions to anon, au
 for (const f of fs.readdirSync(dir).sort()) await db.exec(fs.readFileSync(`${dir}/${f}`, 'utf8'));
 
 const U1 = '11111111-1111-1111-1111-111111111111', U2 = '22222222-2222-2222-2222-222222222222';
-await q(`insert into auth.users values ($1,'a@x.es','{"display_name":"Ana"}'),($2,'b@x.es','{}')`, [U1, U2]);
+await q(`insert into auth.users (id, email, raw_user_meta_data) values ($1,'a@x.es','{"display_name":"Ana"}'),($2,'b@x.es','{}')`, [U1, U2]);
 const p = await q(`select plan_id, display_name from public.profiles where id=$1`, [U1]);
 ok(p.rows[0]?.plan_id === 'free' && p.rows[0].display_name === 'Ana', 'una cuenta nueva recibe el plan gratuito');
 
@@ -59,7 +59,7 @@ await as(U2, async () => {
   const upd = await q(`update public.plans set description='Prueba' where id='free'`);
   ok(upd.affectedRows === 1, 'el superadministrador puede editar planes');
   ok(!(await err(() => q(`select public.log_admin_action('Plan modificado','{"plan":"free"}')`))), 'el administrador registra su acción');
-  ok((await q(`select count(*)::int n from public.audit_log`)).rows[0].n === 1, 'el registro guarda la acción');
+  ok((await q(`select count(*)::int n from public.audit_log where action = 'Plan modificado'`)).rows[0].n === 1, 'el registro guarda la acción');
   ok((await q(`select count(*)::int n from public.site_settings`)).rows[0].n === 2, 'el administrador ve borrador y publicado');
 });
 
@@ -75,7 +75,7 @@ await as(U1, async () => {
 
 // ---- Fase 2: bingos y canciones ----
 const U3 = '33333333-3333-3333-3333-333333333333', U4 = '44444444-4444-4444-4444-444444444444';
-await q(`insert into auth.users values ($1,'c@x.es','{}'),($2,'d@x.es','{}')`, [U3, U4]);
+await q(`insert into auth.users (id, email, raw_user_meta_data) values ($1,'c@x.es','{}'),($2,'d@x.es','{}')`, [U3, U4]);
 let firstBingo, mySong;
 await as(U3, async () => {
   for (let i = 1; i <= 5; i++) {
@@ -112,7 +112,7 @@ await as(U4, async () => {
 
 // ---- Fase 3: cartones, plantillas ----
 const U5 = '55555555-5555-5555-5555-555555555555';
-await q(`insert into auth.users values ($1,'e@x.es','{}')`, [U5]);
+await q(`insert into auth.users (id, email, raw_user_meta_data) values ($1,'e@x.es','{}')`, [U5]);
 await as(U5, async () => {
   const b = (await q(`insert into public.bingos (name, card_size) values ('Con cartones', '3x3') returning id`)).rows[0].id;
   const vals = Array.from({ length: 20 }, (_, i) => `(auth.uid(), 'Tema ${i}', 'Grupo')`).join(',');
@@ -144,7 +144,7 @@ await as(U4, async () => {
 
 // ---- Fase 4: partidas en directo ----
 const U6 = '66666666-6666-6666-6666-666666666666';
-await q(`insert into auth.users values ($1,'f@x.es','{}')`, [U6]);
+await q(`insert into auth.users (id, email, raw_user_meta_data) values ($1,'f@x.es','{}')`, [U6]);
 let game, code, bingo6, songIds6;
 await as(U6, async () => {
   bingo6 = (await q(`insert into public.bingos (name, card_size, play_mode) values ('Partida', '3x3', 'ambos') returning id`)).rows[0].id;
@@ -207,6 +207,49 @@ await as(U6, async () => {
 await as(U4, async () => {
   ok((await q(`select count(*)::int n from public.claims`)).rows[0].n === 0, 'otro usuario no ve los avisos de partidas ajenas');
   ok(!!(await err(() => q(`select public.game_control($1, 'finish')`, [game]))), 'otro usuario no puede terminar una partida ajena');
+});
+
+// ---- Fase 5: administración ----
+// U2 es superadministrador (lo hicimos más arriba). U4 es un usuario normal.
+await as(U4, async () => {
+  ok(!!(await err(() => q(`select public.admin_stats()`))), 'un usuario normal no ve las estadísticas');
+  ok(!!(await err(() => q(`select * from public.admin_list_users()`))), 'un usuario normal no ve la lista de usuarios');
+  ok(!!(await err(() => q(`select public.admin_update_user($1, 'free', 'active', '', 'user')`, [U4]))), 'un usuario normal no puede cambiar perfiles');
+  ok(!!(await err(() => q(`select public.admin_publish_site()`))), 'un usuario normal no puede publicar la web');
+});
+await as(U2, async () => {
+  const st = (await q(`select public.admin_stats() s`)).rows[0].s;
+  ok(st.users >= 6 && st.bingos >= 1 && st.signups.length === 12, 'el superadministrador ve estadísticas reales');
+  const list = (await q(`select * from public.admin_list_users('c@x', '', '', 10, 0)`)).rows;
+  ok(list.length === 1 && list[0].email === 'c@x.es', 'busca usuarios por correo y ve el correo completo');
+  ok(!!(await err(() => q(`select public.admin_update_user($1, null, 'suspended', '  ', null)`, [U4]))), 'suspender exige un motivo');
+  await q(`select public.admin_update_user($1, null, 'suspended', 'Uso indebido', null)`, [U4]);
+  ok((await q(`select status from public.profiles where id=$1`, [U4])).rows[0].status === 'suspended', 'suspende una cuenta con motivo');
+  await q(`select public.admin_update_user($1, null, 'active', null, null)`, [U4]);
+  await q(`insert into public.plans (id, name, price_monthly_cents, sort_order) values ('plus', 'Plus', 499, 2)`);
+  await q(`update public.plan_entitlements set limit_value = 10 where plan_id = 'free' and feature_key = 'bingos_guardados'`);
+  const log = (await q(`select action from public.audit_log order by id desc limit 5`)).rows.map((r) => r.action);
+  ok(log.some((a) => a.startsWith('plans · creado')) && log.some((a) => a.startsWith('plan_entitlements · modificado')), 'los cambios de planes y límites quedan en el registro');
+  ok(!!(await err(() => q(`update public.plans set is_active = false where id = 'free'`))), 'no se puede desactivar el plan por defecto');
+  ok(!!(await err(() => q(`delete from public.plans where id = 'free'`))), 'no se puede borrar un plan con usuarios');
+  await q(`select public.admin_set_default_plan('plus')`);
+  ok((await q(`select id from public.plans where is_default`)).rows.map((r) => r.id).join() === 'plus', 'cambia el plan por defecto y solo queda uno');
+  await q(`select public.admin_set_default_plan('free')`);
+  await q(`update public.site_settings set data = jsonb_set(data, '{brand,name}', '"Bingola"') where id = 'draft'`);
+  ok((await q(`select data->'brand'->>'name' n from public.site_settings where id='published'`)).rows[0].n === 'Tarareo', 'el borrador no cambia la web publicada');
+  await q(`select public.admin_publish_site()`);
+  ok((await q(`select data->'brand'->>'name' n from public.site_settings where id='published'`)).rows[0].n === 'Bingola', 'publicar aplica el borrador');
+  ok(!!(await err(() => q(`delete from public.admins where user_id = auth.uid()`))), 'nadie puede quitarse su propio acceso');
+  await q(`select public.admin_add_admin('c@x.es', 'soporte')`);
+  ok((await q(`select * from public.admin_list_admins()`)).rows.length === 2, 'da acceso de soporte a otra cuenta');
+});
+await as(U3, async () => {
+  ok((await q(`select public.has_admin_permission('users') p`)).rows[0].p === true, 'el rol de soporte puede gestionar usuarios');
+  ok((await q(`select public.has_admin_permission('plans') p`)).rows[0].p === false, 'el rol de soporte no puede tocar planes');
+  const row = (await q(`select email from public.admin_list_users('', '', '', 1, 0)`)).rows[0];
+  ok(row.email.includes('•••'), 'soporte ve los correos enmascarados');
+  ok((await q(`update public.plans set name = 'X' where id = 'free'`)).affectedRows === 0, 'soporte no puede cambiar un plan');
+  ok(!!(await err(() => q(`select public.admin_stats()`))) === false, 'soporte ve las estadísticas');
 });
 console.log(fails ? `${fails} fallos` : 'Todo correcto');
 process.exit(fails ? 1 : 0);

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { getSite } from "@/lib/site";
+import { Faq } from "@/components/Faq";
 
 export const metadata: Metadata = { title: "Precios" };
 
@@ -10,7 +12,7 @@ type Feat = { key: string; name: string; kind: "bool" | "limit" };
 const eur = (c: number) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(c / 100);
 
 export default async function PreciosPage() {
-  const supabase = await createClient();
+  const [supabase, site] = await Promise.all([createClient(), getSite()]);
   if (!supabase) return <p className="mx-auto max-w-2xl px-5 py-10">La web todavía no está conectada a la base de datos.</p>;
   const [{ data: plans }, { data: feats }, { data: ents }] = await Promise.all([
     supabase.from("plans").select("id,name,description,price_monthly_cents,price_yearly_cents,trial_days,badge,is_featured").eq("is_active", true).order("sort_order"),
@@ -21,6 +23,7 @@ export default async function PreciosPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-8">
       <h1 className="font-display text-[32px] font-bold tracking-tight md:text-5xl">Planes</h1>
+      {site.pricing.promo && <p className="text-lg text-muted">{site.pricing.promo}</p>}
       <div className="grid gap-4 md:grid-cols-3">
         {(plans as Plan[] | null ?? []).map((p) => (
           <article key={p.id} className={`flex flex-col gap-3 rounded-2xl border-2 p-5 ${p.is_featured ? "border-primary" : "border-line"}`}>
@@ -30,6 +33,8 @@ export default async function PreciosPage() {
             <div className="font-display text-4xl font-bold">
               {p.price_monthly_cents || p.price_yearly_cents ? (p.price_monthly_cents ? `${eur(p.price_monthly_cents)}/mes` : `${eur(p.price_yearly_cents)}/año`) : "Gratis"}
             </div>
+            {p.price_monthly_cents > 0 && p.price_yearly_cents > 0 && <span className="text-sm text-muted">o {eur(p.price_yearly_cents)} al año</span>}
+            {p.trial_days > 0 && <span className="text-sm font-semibold">{p.trial_days} días de prueba gratis</span>}
             <ul className="grid gap-1.5 text-[15px]">
               {(feats as Feat[] | null ?? []).map((f) => {
                 const e = ent(p.id, f.key);
@@ -44,7 +49,8 @@ export default async function PreciosPage() {
           </article>
         ))}
       </div>
-      <p className="text-sm text-muted">Los planes de pago llegarán más adelante. Ahora mismo todas las cuentas usan el plan gratuito.</p>
+      <p className="text-sm text-muted">El pago online todavía no está disponible: llegará en una próxima versión.</p>
+      <Faq items={site.faq} />
     </div>
   );
 }
