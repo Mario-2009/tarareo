@@ -6,7 +6,7 @@ Plataforma SaaS de bingos musicales. Documento de plan: «Plan de desarrollo · 
 Diseño de referencia: lienzo «Tarareo · Fase 0» (Claude Design).
 
 ## Fase actual
-Fase 2 · Constructor de bingos, canciones y Mis bingos. (Fase 1, base, terminada.)
+Fase 3 · Cartones únicos, PDF y editor de diseño. (Fases 1 y 2 terminadas.)
 No adelantar trabajo de fases posteriores. Al cerrar una fase: qué se ha hecho, qué funciona, qué queda y qué depende de ello.
 
 ## Stack

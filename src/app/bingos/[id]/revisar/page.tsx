@@ -32,8 +32,8 @@ export default async function RevisarPage({ params, searchParams }: { params: Pr
       </dl>
       {!advice.ok && <p role="alert" className="rounded-xl border border-primary px-4 py-3">{advice.message}</p>}
       <div className="flex flex-col gap-2 rounded-2xl border-[1.5px] border-dashed border-line p-4 text-[15px] text-muted">
-        <b className="text-text">Siguiente bloque de desarrollo</b>
-        Generar cartones, descargar el PDF, compartir y empezar la partida.
+        <b className="text-text">Próximamente</b>
+        Compartir el bingo y dirigir la partida en directo desde el móvil.
       </div>
       <form action={markReady.bind(null, bingo.id)}>
         <StepFooter backHref={`/bingos/${bingo.id}/partida`} submitLabel={bingo.status === "listo" ? "Guardar" : "Marcar como listo"} />
