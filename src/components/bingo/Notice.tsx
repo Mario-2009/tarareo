@@ -37,6 +37,17 @@ const MESSAGES: Record<string, { text: (n: number, o: number) => string; tone: "
   "sin-carton": { text: () => "No existe un cartón con ese número.", tone: "warn" },
   "ronda-bingo": { text: () => "En esta ronda se juega a bingo, no a línea.", tone: "warn" },
   "aviso-enviado": { text: () => "¡Aviso enviado! El organizador lo está comprobando.", tone: "ok" },
+  publicado: { text: () => "Cambios publicados: ya se ven en la web.", tone: "ok" },
+  descartado: { text: () => "Borrador descartado. Vuelve a ser igual que la web publicada.", tone: "ok" },
+  "plan-creado": { text: () => "Plan creado. Está inactivo hasta que configures sus funciones y lo actives.", tone: "ok" },
+  "plan-borrado": { text: () => "Plan borrado.", tone: "ok" },
+  "plan-con-usuarios": { text: () => "No se puede borrar: hay usuarios con ese plan. Desactívalo para que nadie más lo contrate.", tone: "warn" },
+  "plan-por-defecto": { text: () => "El plan por defecto tiene que estar activo. Elige otro por defecto antes.", tone: "warn" },
+  "no-usuario": { text: () => "No hay ninguna cuenta con ese correo. Primero tiene que registrarse en la web.", tone: "warn" },
+  "ultimo-super": { text: () => "Tiene que quedar al menos un superadministrador.", tone: "warn" },
+  "propio-acceso": { text: () => "No puedes cambiar ni quitar tu propio acceso.", tone: "warn" },
+  motivo: { text: () => "Para suspender una cuenta hay que indicar el motivo.", tone: "warn" },
+  "sin-permiso": { text: () => "Tu rol no tiene permiso para esta acción.", tone: "warn" },
   error: { text: () => "No se ha podido guardar. Inténtalo de nuevo.", tone: "warn" },
 };
 

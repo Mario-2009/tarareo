@@ -6,7 +6,7 @@ Plataforma SaaS de bingos musicales. Documento de plan: «Plan de desarrollo · 
 Diseño de referencia: lienzo «Tarareo · Fase 0» (Claude Design).
 
 ## Fase actual
-Fase 4 · Partidas en directo. (Fases 1 a 3 terminadas.)
+Fase 5 · Panel de administración global. (Fases 1 a 4 terminadas; el MVP está completo.)
 No adelantar trabajo de fases posteriores. Al cerrar una fase: qué se ha hecho, qué funciona, qué queda y qué depende de ello.
 
 ## Stack

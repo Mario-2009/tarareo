@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSite } from "@/lib/site";
 import { getUser } from "@/lib/supabase/server";
+import { Faq } from "@/components/Faq";
 
 const EXAMPLE = [
   ["Despacito", "Luis Fonsi", true], ["Rosas", "La Oreja de Van Gogh", false],
@@ -69,6 +70,7 @@ export default async function Home() {
           <div className="rounded-2xl border-[1.5px] border-line p-4"><b>Imprimible</b><p className="mt-1 text-sm text-muted">Cartones en PDF listos para repartir en papel.</p></div>
         </div>
       </section>
+      <Faq items={site.faq} />
     </>
   );
 }

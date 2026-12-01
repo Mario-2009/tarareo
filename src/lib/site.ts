@@ -8,6 +8,9 @@ export type SiteSettings = {
     colors: { primary: string; background: string; surface: string; meter: string; text: string; muted: string; border: string };
   };
   home: { heroTitle: string; heroText: string; cta: string };
+  announcement: { enabled: boolean; text: string };
+  faq: { q: string; a: string }[];
+  pricing: { promo: string };
 };
 
 // Identidad por defecto: la misma que guarda la base de datos al crearse.
@@ -26,20 +29,37 @@ export const DEFAULT_SITE: SiteSettings = {
     heroText: "Elige las canciones, genera cartones únicos y dirige la partida desde tu móvil. En papel o en la pantalla de cada invitado.",
     cta: "Crear mi bingo gratis",
   },
+  announcement: { enabled: false, text: "" },
+  faq: [],
+  pricing: { promo: "" },
 };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
-function merge(data: unknown): SiteSettings {
+export function merge(data: unknown): SiteSettings {
   const d = (data ?? {}) as Partial<SiteSettings>;
   const colors = { ...DEFAULT_SITE.brand.colors };
   for (const [k, v] of Object.entries(d.brand?.colors ?? {})) {
     if (k in colors && typeof v === "string" && HEX.test(v)) colors[k as keyof typeof colors] = v;
   }
+  const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+  const faq = Array.isArray(d.faq)
+    ? d.faq.map((f) => ({ q: str(f?.q, 200), a: str(f?.a, 1000) })).filter((f) => f.q && f.a).slice(0, 20)
+    : [];
   return {
-    brand: { ...DEFAULT_SITE.brand, ...d.brand, colors },
+    brand: { ...DEFAULT_SITE.brand, ...d.brand, name: str(d.brand?.name, 40) || DEFAULT_SITE.brand.name, colors },
     home: { ...DEFAULT_SITE.home, ...d.home },
+    announcement: { enabled: Boolean(d.announcement?.enabled), text: str(d.announcement?.text, 160) },
+    faq,
+    pricing: { promo: str(d.pricing?.promo, 200) },
   };
+}
+
+export async function getDraftSite() {
+  const supabase = await createClient();
+  if (!supabase) return DEFAULT_SITE;
+  const { data } = await supabase.from("site_settings").select("data").eq("id", "draft").maybeSingle();
+  return merge(data?.data);
 }
 
 // Configuración publicada de la web, leída una vez por petición.
