@@ -23,7 +23,8 @@ No adelantar trabajo de fases posteriores. Al cerrar una fase: qué se ha hecho,
   - Administración: `is_admin()` / `has_admin_permission()`; el layout de `/admin` responde 404 a quien no es administrador.
   - El usuario solo puede editar su `display_name`; plan, estado y rol los cambia un administrador.
 - Nada simulado: lo que no existe se marca «próximamente». Los datos de ejemplo se rotulan como ejemplo.
-- La música no se lee de la API de Spotify (su política prohíbe juegos). Modos: app del organizador con enlaces por canción y MP3 propios.
+- La música no se lee de la API de Spotify (su política prohíbe juegos). La música suena desde la app del organizador (enlaces por canción); no hay subida de MP3.
+- Canciones: lista de texto «Artista – Título» (pegada o desde .txt/.csv) o importada de una lista pública de YouTube con la API oficial (`YOUTUBE_API_KEY`, solo en el servidor); siempre se revisa antes de añadir.
 - Textos de la interfaz en español de España.
 
 ## Rendimiento y movimiento

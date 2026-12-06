@@ -12,7 +12,7 @@ const EXAMPLE = [
 const BARS = [50, 25, 75, 25];
 
 const STEPS = [
-  ["Elige las canciones", "Búscalas, pega tu lista o sube tus MP3."],
+  ["Elige las canciones", "Pega tu lista o impórtala desde una lista de YouTube."],
   ["Genera los cartones", "Todos distintos. Imprímelos en PDF o compártelos con un QR."],
   ["Dirige la partida", "Pasa canciones, valida líneas y bingos y proyecta la pantalla en la tele."],
 ];

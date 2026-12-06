@@ -24,7 +24,7 @@ export async function createGameAction(bingoId: string, form: FormData) {
   if (!uuid.safeParse(bingoId).success) return;
   const fragment = Math.round(Number(form.get("fragment")) || 30);
   const { data, error } = await supabase.rpc("create_game", {
-    p_bingo: bingoId, p_music: form.get("music") === "mp3" ? "mp3" : "app",
+    p_bingo: bingoId, p_music: "app",
     p_show_title: form.get("show_title") === "on", p_fragment: fragment,
   });
   if (error || !data) redirect(`/partidas/nueva/${bingoId}?aviso=${gameError(error?.message)}`);
