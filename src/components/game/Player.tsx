@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { controlAction } from "@/app/partidas/actions";
 
-type Song = { position: number; title: string; artist: string; audioUrl?: string } | null;
+type Song = { position: number; title: string; artist: string } | null;
 
-// Reproductor del organizador: muestra la canción, cuenta el fragmento y, con MP3, la reproduce.
-export function Player({ gameId, song, total, status, fragment, mode, links }: {
-  gameId: string; song: Song; total: number; status: string; fragment: number; mode: "app" | "mp3";
+// Reproductor del organizador: muestra la canción, cuenta el fragmento y da enlaces para abrirla en la app de música.
+export function Player({ gameId, song, total, status, fragment, links }: {
+  gameId: string; song: Song; total: number; status: string; fragment: number;
   links: { label: string; href: string }[];
 }) {
-  const audio = useRef<HTMLAudioElement>(null);
   const [timer, setTimer] = useState({ pos: song?.position, left: fragment });
   // Al cambiar de canción, el contador vuelve a empezar.
   if (timer.pos !== song?.position) setTimer({ pos: song?.position, left: fragment });
@@ -21,26 +20,14 @@ export function Player({ gameId, song, total, status, fragment, mode, links }: {
   const finished = status === "terminada";
   const canNext = !finished && (song?.position ?? 0) < total;
 
-  // Al cambiar de canción, el MP3 arranca desde el principio.
   useEffect(() => {
-    const a = audio.current;
-    if (a && song?.audioUrl && playing) { a.currentTime = 0; a.play().catch(() => {}); }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [song?.position]);
-
-  useEffect(() => {
-    const a = audio.current;
-    if (!playing) a?.pause();
     if (!playing || !song) return;
-    const t = setInterval(() => setLeft((s) => {
-      if (s <= 1) { audio.current?.pause(); return 0; }
-      return s - 1;
-    }), 1000);
+    const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(t);
   }, [playing, song]);
 
   const run = (action: "next" | "pause" | "resume") => start(() => controlAction(gameId, action));
-  const replay = () => { setLeft(fragment); const a = audio.current; if (a) { a.currentTime = 0; a.play().catch(() => {}); } };
+  const replay = () => setLeft(fragment);
   const mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
 
   return (
@@ -62,8 +49,7 @@ export function Player({ gameId, song, total, status, fragment, mode, links }: {
             <span className="font-display text-lg font-bold tabular-nums text-primary">{mm}</span>
           </div>
         )}
-        {song && mode === "mp3" && song.audioUrl && <audio ref={audio} src={song.audioUrl} preload="auto" />}
-        {song && (mode === "app" || !song.audioUrl) && (
+        {song && (
           <div className="flex flex-wrap gap-2">
             {links.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="tap rounded-xl border-[1.5px] border-[#4A505C] px-3 text-sm font-semibold">Abrir en {l.label}</a>)}
           </div>

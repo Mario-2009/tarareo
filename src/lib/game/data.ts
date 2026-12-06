@@ -25,7 +25,7 @@ export async function getPublicByCode(code: string) {
   return data as GamePublic | null;
 }
 
-export type OrganizerSong = { position: number; id: string; title: string; artist: string; audio_path: string | null; audioUrl?: string };
+export type OrganizerSong = { position: number; id: string; title: string; artist: string };
 
 // Todo lo que necesita el organizador. Si la partida no es suya, la base de datos no la devuelve.
 export async function getGame(id: string) {
@@ -34,19 +34,12 @@ export async function getGame(id: string) {
   const { data: game } = await supabase.from("games").select("*").eq("id", id).maybeSingle();
   if (!game) notFound();
   const [{ data: songRows }, { data: participants }, { data: claims }, pub] = await Promise.all([
-    supabase.from("game_songs").select("position, songs(id, title, artist, audio_path)").eq("game_id", id).order("position"),
+    supabase.from("game_songs").select("position, songs(id, title, artist)").eq("game_id", id).order("position"),
     supabase.from("participants").select("id, name, joined_at, cards(number)").eq("game_id", id).order("joined_at"),
     supabase.from("claims").select("id, card_number, kind, round_index, valid, status, created_at, participants(name)").eq("game_id", id).order("created_at", { ascending: false }),
     getPublicState(id),
   ]);
   const songs: OrganizerSong[] = (songRows ?? []).map((r) => ({ position: r.position, ...(r.songs as unknown as Omit<OrganizerSong, "position">) }));
-  if (game.music_mode === "mp3") {
-    const paths = songs.map((s) => s.audio_path).filter((p): p is string => Boolean(p));
-    if (paths.length) {
-      const { data } = await supabase.storage.from("audios").createSignedUrls(paths, 4 * 3600);
-      for (const s of songs) s.audioUrl = data?.find((d) => d.path === s.audio_path)?.signedUrl ?? undefined;
-    }
-  }
   return {
     game: game as { id: string; bingo_id: string; code: string; status: GamePublic["status"]; position: number; round_index: number; rounds: { name: string; rule: string; prize: string }[]; show_title: boolean; fragment_seconds: number; music_mode: "app" | "mp3"; play_mode: string },
     songs,

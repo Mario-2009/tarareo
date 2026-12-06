@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { getBingo, getLibrary, type Song } from "@/lib/bingo/data";
 import { findDuplicates } from "@/lib/bingo/songs";
-import { addManualSong, addRandom, addSong, pasteList, removeSong } from "../../actions";
-import { Field, StepFooter } from "@/components/ui/Field";
+import { addRandom, addSong, pasteList, removeSong } from "../../actions";
+import { StepFooter } from "@/components/ui/Field";
 import { Notice } from "@/components/bingo/Notice";
-import { AudioUpload } from "@/components/bingo/AudioUpload";
+import { SongListInput } from "@/components/bingo/SongListInput";
 import { IconSubmit, SubmitButton } from "@/components/ui/SubmitButton";
 
 type SP = { q?: string; decada?: string; genero?: string; idioma?: string; artista?: string; orden?: string; aviso?: string; n?: string; omitidas?: string };
@@ -51,7 +51,7 @@ export default async function CancionesPage({ params, searchParams }: { params: 
           </div>
         </form>
         {library.length === 0 ? (
-          <p className="rounded-xl bg-surface p-4 text-[15px] text-muted">Tu biblioteca está vacía. Pega una lista o añade canciones a mano: se guardan en tu biblioteca para reutilizarlas en otros bingos.</p>
+          <p className="rounded-xl bg-surface p-4 text-[15px] text-muted">Tu biblioteca está vacía. Pega una lista o impórtala de YouTube: las canciones se guardan en tu biblioteca para reutilizarlas en otros bingos.</p>
         ) : (
           <ul aria-label="Resultados de tu biblioteca">
             {results.map((s) => (
@@ -65,36 +65,9 @@ export default async function CancionesPage({ params, searchParams }: { params: 
             {results.length === 0 && <li className="py-3 text-muted">{filtering ? "Nada nuevo con esos filtros." : "Todas las canciones de tu biblioteca ya están en este bingo."}</li>}
           </ul>
         )}
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <details className="flex-1 rounded-xl bg-surface p-4">
-            <summary className="cursor-pointer font-semibold">Pegar una lista</summary>
-            <form action={pasteList.bind(null, bingo.id)} className="mt-3 flex flex-col gap-3">
-              <label className="flex flex-col gap-1.5 text-sm">Una canción por línea: <b>Artista – Título</b>
-                <textarea name="list" rows={6} required className="field min-h-36 py-3 font-normal" placeholder={"Luis Fonsi – Despacito\nShakira – Waka Waka"} />
-              </label>
-              <SubmitButton className="btn-primary">Añadir la lista</SubmitButton>
-            </form>
-          </details>
-          <details className="flex-1 rounded-xl bg-surface p-4">
-            <summary className="cursor-pointer font-semibold">Añadir a mano</summary>
-            <form action={addManualSong.bind(null, bingo.id)} className="mt-3 flex flex-col gap-3">
-              <Field label="Título" name="title" required maxLength={200} />
-              <Field label="Artista" name="artist" maxLength={200} />
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Año" name="year" type="number" min={1900} max={2100} />
-                <Field label="Género" name="genre" maxLength={60} />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Álbum" name="album" maxLength={200} />
-                <Field label="Idioma" name="language" maxLength={40} />
-              </div>
-              <SubmitButton className="btn-primary">Añadir canción</SubmitButton>
-            </form>
-          </details>
-        </div>
-        <details className="rounded-xl bg-surface p-4">
-          <summary className="cursor-pointer font-semibold">Subir MP3</summary>
-          <div className="mt-3"><AudioUpload bingoId={bingo.id} /></div>
+        <details className="rounded-xl bg-surface p-4" open={library.length === 0}>
+          <summary className="cursor-pointer font-semibold">Añadir canciones: pegar una lista o importarla de YouTube</summary>
+          <div className="mt-3"><SongListInput action={pasteList.bind(null, bingo.id)} /></div>
         </details>
         {library.length > 0 && (
           <form action={addRandom.bind(null, bingo.id)} className="flex flex-wrap items-center gap-2 rounded-xl bg-surface p-4">
@@ -106,7 +79,6 @@ export default async function CancionesPage({ params, searchParams }: { params: 
             <SubmitButton className="btn-ghost ml-auto">Añadir</SubmitButton>
           </form>
         )}
-        <p className="text-sm text-muted">Buscar en un catálogo musical completo llegará más adelante. De momento buscas en tu propia biblioteca.</p>
       </section>
 
       <section className="flex flex-col gap-2">
@@ -123,7 +95,7 @@ export default async function CancionesPage({ params, searchParams }: { params: 
             {sorted.map((s) => (
               <li key={s.id} className="flex items-center gap-3 border-b border-line py-2">
                 <div className="min-w-0 flex-1">
-                  <b className="block truncate">{s.title}{s.audio_path && <span className="ml-2 rounded bg-[#2E3442] px-1.5 text-xs font-semibold">MP3</span>}</b>
+                  <b className="block truncate">{s.title}</b>
                   <span className={`block text-sm ${dups.has(s.id) ? "text-primary" : "text-muted"}`}>
                     {s.artist}{dups.has(s.id) ? ` · posible duplicado de «${dups.get(s.id)}»` : ""}
                   </span>

@@ -97,3 +97,30 @@ details[open] > *:not(summary) { animation: fade-in .2s ease-out; }
   .animate-page, .animate-in, .pop, .pulse, .toast, .title-in, .skeleton, .loader-bar, .nav-progress, .confetti-piece, details[open] > *:not(summary) { animation: none !important; }
   .lift, button, .btn-primary, .btn-ghost, .tap { transition: none !important; }
 }
+
+/* ---------- Al pasar el ratón ----------
+   Solo en dispositivos con ratón (en el móvil no hay «pasar por encima»). */
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:not(:disabled):hover {
+    background: color-mix(in srgb, var(--c-primary) 86%, #ffffff);
+    transform: translateY(-1px) scale(1.03);
+    box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--c-primary) 70%, transparent);
+  }
+  .btn-ghost:not(:disabled):hover {
+    border-color: var(--c-primary);
+    color: var(--c-primary);
+    background: color-mix(in srgb, var(--c-primary) 8%, transparent);
+    transform: translateY(-1px) scale(1.02);
+  }
+  .tap:not(:disabled):hover { background-color: color-mix(in srgb, var(--c-text) 7%, transparent); }
+  a.tap:hover, nav a:hover { color: var(--c-text); }
+  button:not(:disabled):not(.btn-primary):not(.btn-ghost):hover { filter: brightness(1.15); }
+  summary:hover { color: var(--c-primary); }
+  .field:hover { border-color: color-mix(in srgb, var(--c-text) 30%, var(--c-border)); }
+  .field:focus { border-color: var(--c-primary); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 25%, transparent); }
+  label:has(> input[type="radio"]):hover, label:has(> input[type="checkbox"]):hover { border-color: color-mix(in srgb, var(--c-primary) 60%, var(--c-border)); }
+}
+.btn-primary, .btn-ghost, .tap, .field, summary, label { transition: transform .15s ease, background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, filter .15s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary:hover, .btn-ghost:hover { transform: none !important; }
+}

@@ -99,22 +99,6 @@ export async function pasteList(id: string, form: FormData) {
   back(id, "canciones", limited ? "limite-canciones" : "anadidas", `&n=${added}&omitidas=${skipped}`);
 }
 
-const manualSchema = z.object({
-  title: z.string().trim().min(1).max(200), artist: text(200), album: text(200),
-  year: z.coerce.number().int().min(1900).max(2100).nullable().catch(null), genre: text(60), language: text(40),
-});
-
-export async function addManualSong(id: string, form: FormData) {
-  if (!uuid.safeParse(id).success) return;
-  const parsed = manualSchema.safeParse({
-    title: form.get("title"), artist: form.get("artist") ?? "", album: form.get("album") ?? "",
-    year: form.get("year") || null, genre: form.get("genre") ?? "", language: form.get("language") ?? "",
-  });
-  if (!parsed.success) back(id, "canciones", "titulo");
-  const { added, limited } = await addToBingo(id, [parsed.data]);
-  back(id, "canciones", limited ? "limite-canciones" : "anadidas", `&n=${added}`);
-}
-
 export async function addRandom(id: string, form: FormData) {
   if (!uuid.safeParse(id).success) return;
   const { supabase } = await session();

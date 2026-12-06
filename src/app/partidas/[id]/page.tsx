@@ -47,8 +47,8 @@ export default async function PartidaPage({ params, searchParams }: { params: Pr
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-5">
-          <Player gameId={id} song={current ? { position: current.position, title: current.title, artist: current.artist, audioUrl: current.audioUrl } : null}
-            total={songs.length} status={game.status} fragment={game.fragment_seconds} mode={game.music_mode}
+          <Player gameId={id} song={current ? { position: current.position, title: current.title, artist: current.artist } : null}
+            total={songs.length} status={game.status} fragment={game.fragment_seconds}
             links={current ? searchLinks(current.title, current.artist) : []} />
 
           <form action={controlAction.bind(null, id, "show_title", game.show_title ? 0 : 1)} className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-2">
